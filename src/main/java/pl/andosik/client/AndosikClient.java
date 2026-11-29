@@ -11,11 +11,15 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
 public class AndosikClient implements ClientModInitializer {
     private static KeyBinding openMenu;
 
     @Override
     public void onInitializeClient() {
+        AndosikConfig.load();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.andosikclient.open",
                 InputUtil.Type.KEYSYM,
@@ -34,10 +38,53 @@ public class AndosikClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden) return;
-            int x = 8, y = 8;
-            context.drawText(mc.textRenderer, Text.literal("Andosik Client"), x, y, 0xFF75B9FF, true);
-            context.drawText(mc.textRenderer, Text.literal("FPS: " + mc.getCurrentFps()), x, y + 12, 0xFFFFFFFF, true);
-            context.drawText(mc.textRenderer, Text.literal("CPS: --"), x, y + 24, 0xFFFFFFFF, true);
+
+            int x = 8;
+            int y = 8;
+            int white = 0xFFFFFFFF;
+            int blue = 0xFF75B9FF;
+            context.drawText(mc.textRenderer, Text.literal("ANDOSIK CLIENT"), x, y, blue, true);
+            y += 13;
+
+            if (AndosikConfig.showFps) {
+                context.drawText(mc.textRenderer, Text.literal("FPS: " + mc.getCurrentFps()), x, y, white, true);
+                y += 12;
+            }
+            if (AndosikConfig.showCoordinates) {
+                String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
+                        mc.player.getX(), mc.player.getY(), mc.player.getZ());
+                context.drawText(mc.textRenderer, Text.literal(coords), x, y, white, true);
+                y += 12;
+            }
+            if (AndosikConfig.showPing) {
+                var entry = mc.getNetworkHandler() == null ? null
+                        : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
+                if (entry != null) {
+                    context.drawText(mc.textRenderer, Text.literal("PING: " + entry.getLatency() + " ms"), x, y, white, true);
+                    y += 12;
+                }
+            }
+            if (AndosikConfig.showClock) {
+                context.drawText(mc.textRenderer, Text.literal("TIME: " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))), x, y, white, true);
+            }
+
+            if (AndosikConfig.showKeystrokes) {
+                int kx = 8;
+                int ky = mc.getWindow().getScaledHeight() - 55;
+                drawKey(context, mc, "W", mc.options.forwardKey, kx + 20, ky);
+                drawKey(context, mc, "A", mc.options.leftKey, kx, ky + 18);
+                drawKey(context, mc, "S", mc.options.backKey, kx + 20, ky + 18);
+                drawKey(context, mc, "D", mc.options.rightKey, kx + 40, ky + 18);
+                drawKey(context, mc, "JUMP", mc.options.jumpKey, kx, ky + 36);
+            }
         });
+    }
+
+    private static void drawKey(DrawContext context, MinecraftClient mc, String label, KeyBinding key, int x, int y) {
+        int background = key.isPressed() ? 0xFF1677D2 : 0xB0101725;
+        int width = label.length() > 1 ? 60 : 18;
+        context.fill(x, y, x + width, y + 16, background);
+        int textWidth = mc.textRenderer.getWidth(label);
+        context.drawText(mc.textRenderer, label, x + (width - textWidth) / 2, y + 4, 0xFFFFFFFF, true);
     }
 }
