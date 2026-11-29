@@ -106,27 +106,31 @@ public class AndosikClient implements ClientModInitializer {
             drawText(context, mc, s, posX(AndosikConfig.clockX, 8), posY(AndosikConfig.clockY, defaultY), white);
         }
 
-        int rightX = sw - 92;
+        int rightX = sw - 112;
+        int rightY = AndosikConfig.showArmor ? 62 : 8;
         if (AndosikConfig.showDirection) {
             float yaw = mc.player.getYaw();
             int dir = ((int) Math.floor(yaw / 90.0F + 0.5F)) & 3;
             String[] directions = {"S", "W", "N", "E"};
-            drawText(context, mc, "DIR: " + directions[dir], rightX, 8, white);
+            drawText(context, mc, "DIR: " + directions[dir], rightX, rightY, white);
+            rightY += 13;
         }
         if (AndosikConfig.showSpeed) {
             double speed = mc.player.getVelocity().horizontalLength() * 20.0;
-            drawText(context, mc, String.format(java.util.Locale.ROOT, "SPEED: %.2f m/s", speed), rightX, 21, white);
+            drawText(context, mc, String.format(java.util.Locale.ROOT, "SPEED: %.2f m/s", speed), rightX, rightY, white);
+            rightY += 13;
         }
         if (AndosikConfig.showDurability) {
             var held = mc.player.getMainHandStack();
             if (!held.isEmpty() && held.isDamageable()) {
                 int remaining = held.getMaxDamage() - held.getDamage();
-                drawText(context, mc, "DURABILITY: " + remaining + "/" + held.getMaxDamage(), rightX, 34, white);
+                drawText(context, mc, "DURABILITY: " + remaining + "/" + held.getMaxDamage(), rightX, rightY, white);
+                rightY += 13;
             }
         }
         if (AndosikConfig.showItemCount) {
             var held = mc.player.getMainHandStack();
-            drawText(context, mc, "ITEMS: " + held.getCount(), rightX, 47, white);
+            drawText(context, mc, "ITEMS: " + held.getCount(), rightX, rightY, white);
         }
         if (AndosikConfig.showArmor) {
             int armorY = 8;
