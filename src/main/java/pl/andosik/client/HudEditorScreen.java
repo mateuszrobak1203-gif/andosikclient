@@ -35,17 +35,17 @@ public class HudEditorScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         ctx.fill(0, 0, width, height, 0xE6050A12);
         ctx.drawCenteredTextWithShadow(textRenderer, "ANDOSIK  •  HUD EDITOR", width / 2, 18, 0xFFFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, "PRZECIĄGAJ KAŻDY ELEMENT OSOBNO — POZYCJE ZAPISUJĄ SIĘ AUTOMATYCZNIE", width / 2, 36, 0xFF75B9FF);
-        for (int x = 0; x < width; x += 20) ctx.fill(x, 60, x + 1, height - 34, 0x182F80C8);
-        for (int y = 60; y < height - 34; y += 20) ctx.fill(0, y, width, y + 1, 0x182F80C8);
+        ctx.drawCenteredTextWithShadow(textRenderer, "PRZECIĄGAJ KAŻDY ELEMENT OSOBNO — POZYCJE ZAPISUJĄ SIĘ AUTOMATYCZNIE", width / 2, 36, 0xFFFF7777);
+        for (int x = 0; x < width; x += 20) ctx.fill(x, 60, x + 1, height - 34, 0x183E3030);
+        for (int y = 60; y < height - 34; y += 20) ctx.fill(0, y, width, y + 1, 0x183E3030);
 
         for (int i = 0; i < IDS.length; i++) {
             if (i == 6) drawKeysPreview(ctx, i);
             else drawWidget(ctx, i);
         }
-        ctx.drawCenteredTextWithShadow(textRenderer, "ZŁAP ELEMENT LEWYM PRZYCISKIEM MYSZY I PRZENIEŚ W DOWOLNE MIEJSCE", width / 2, height - 24, 0xFFE7EEF8);
-        ctx.drawTextWithShadow(textRenderer, "ESC  •  POWRÓT DO GRY", 12, 12, 0xFFB8C7D9);
-        if (selected >= 0) ctx.drawCenteredTextWithShadow(textRenderer, "Przesuwasz: " + LABELS[selected], width / 2, 53, 0xFF75B9FF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "ZŁAP ELEMENT LEWYM PRZYCISKIEM MYSZY I PRZENIEŚ W DOWOLNE MIEJSCE", width / 2, height - 24, 0xFFF0F0F0);
+        ctx.drawTextWithShadow(textRenderer, "ESC  •  POWRÓT DO GRY", 12, 12, 0xFFB8B8BC);
+        if (selected >= 0) ctx.drawCenteredTextWithShadow(textRenderer, "Przesuwasz: " + LABELS[selected], width / 2, 53, 0xFFFF7777);
     }
 
     private void drawWidget(DrawContext ctx, int i) {
@@ -53,9 +53,9 @@ public class HudEditorScreen extends Screen {
         int w = Math.max(58, textRenderer.getWidth(label) + 12);
         int h = 20;
         boolean active = i == selected;
-        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + h, active ? 0xFF245A88 : 0xE0172638);
-        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + 2, 0xFF2388E8);
-        ctx.drawTextWithShadow(textRenderer, label, xs[i] + 6, ys[i] + 6, i == 0 ? 0xFF75B9FF : 0xFFFFFFFF);
+        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + h, active ? 0xFF793333 : 0xE0222225);
+        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + 2, 0xFFE34242);
+        ctx.drawTextWithShadow(textRenderer, label, xs[i] + 6, ys[i] + 6, i == 0 ? 0xFFFF7777 : 0xFFFFFFFF);
     }
 
     private void drawKeysPreview(DrawContext ctx, int i) {
@@ -65,13 +65,13 @@ public class HudEditorScreen extends Screen {
         drawKey(ctx, "S", x + 20, y + 18);
         drawKey(ctx, "D", x + 40, y + 18);
         if (AndosikConfig.keystrokesJump) drawKey(ctx, "JUMP", x, y + 36);
-        if (i == selected) ctx.drawTextWithShadow(textRenderer, "WASD + JUMP", x, y + 54, 0xFF75B9FF);
+        if (i == selected) ctx.drawTextWithShadow(textRenderer, "WASD + JUMP", x, y + 54, 0xFFFF7777);
     }
 
     private void drawKey(DrawContext ctx, String label, int x, int y) {
         int w = label.length() > 1 ? 60 : 18;
-        ctx.fill(x, y, x + w, y + 16, 0xE0172638);
-        ctx.fill(x, y, x + w, y + 2, 0xFF2388E8);
+        ctx.fill(x, y, x + w, y + 16, 0xE0222225);
+        ctx.fill(x, y, x + w, y + 2, 0xFFE34242);
         ctx.drawCenteredTextWithShadow(textRenderer, label, x + w / 2, y + 4, 0xFFFFFFFF);
     }
 
