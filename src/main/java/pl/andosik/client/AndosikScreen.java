@@ -83,7 +83,8 @@ public class AndosikScreen extends Screen {
         ctx.fill(panelX + 12, panelY + panelH - 29, panelX + panelW - 12, panelY + panelH - 28, 0xFF29384B);
         ctx.drawText(textRenderer, "ANDOSIK  •  CLIENT", panelX + 18, panelY + panelH - 19, MUTED, false);
         ctx.drawText(textRenderer, "BLUE  /  WHITE", panelX + panelW - 92, panelY + panelH - 19, BLUE, false);
-        super.render(ctx, mouseX, mouseY, delta);
+        // Intentionally do not call super.render(): vanilla Screen rendering
+        // draws the background blur over this custom menu in this Minecraft version.
     }
 
     private void drawNav(DrawContext ctx, int x, int y, String id, String label, int mx, int my) {
