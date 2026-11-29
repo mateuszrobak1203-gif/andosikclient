@@ -250,7 +250,7 @@ public class AndosikScreen extends Screen {
         ctx.fill(x, y + 34, panelX + panelW - 20, y + 145, CARD);
         ctx.drawText(textRenderer, "Ustawienia tego modułu", x + 12, y + 46, MUTED, false);
         String option = switch (id) {
-            case "FPS" -> "Pokazuj etykietę FPS:"; case "CPS" -> "Pokazuj miejsca po przecinku:";
+            case "FPS" -> "Pokazuj etykietę FPS:"; case "CPS" -> "Pokazuj etykietę CPS:";
             case "COORDINATES" -> "Pokazuj miejsca po przecinku:"; case "PING" -> "Pokazuj jednostkę ms:";
             case "CLOCK" -> "Format 24-godzinny:"; case "KEYSTROKES" -> "Pokazuj klawisz skoku:";
             default -> "Brak dodatkowych opcji";
