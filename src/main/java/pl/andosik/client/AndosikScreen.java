@@ -2,6 +2,8 @@ package pl.andosik.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
@@ -204,14 +206,56 @@ public class AndosikScreen extends Screen {
         boolean hover=inside(mx,my,x,y,w,h),enabled=isEnabled(m.id());
         ctx.fill(x,y,x+w,y+h,hover?CARD_HOVER:CARD);ctx.fill(x,y,x+w,y+1,LINE);ctx.fill(x,y+h-1,x+w,y+h,LINE);
         ctx.drawText(textRenderer,m.name(),x+14,y+16,WHITE,true);ctx.drawText(textRenderer,"♥",x+w-25,y+15,MUTED,true);
-        String glyph=switch(m.id()){case "fps"->"▥";case "cps"->"⌁";case "coordinates"->"⌖";case "ping"->"◉";case "clock"->"◷";case "keystrokes"->"⌨";case "armor"->"♜";case "direction"->"➤";case "speed"->"➟";case "durability"->"▤";case "zoom"->"⌕";case "togglesprint"->"➤";case "voice"->"♫";default->"◇";};
-        ctx.drawCenteredTextWithShadow(textRenderer,glyph,x+w/2,y+57,m.ready()?WHITE:MUTED);
-        ctx.drawCenteredTextWithShadow(textRenderer,trim(m.description(),w-28),x+w/2,y+83,MUTED);
+        ItemStack icon = moduleIcon(m.id());
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x + w / 2.0, y + 67.0, 0);
+        ctx.getMatrices().scale(2.15f, 2.15f, 1.0f);
+        ctx.drawItem(icon, -8, -8);
+        ctx.getMatrices().pop();
+        ctx.drawCenteredTextWithShadow(textRenderer,trim(m.description(),w-28),x+w/2,y+105,MUTED);
         int gearX=x+14,buttonY=y+h-37;ctx.fill(gearX,buttonY,gearX+30,buttonY+27,0xFF20252A);
         ctx.drawCenteredTextWithShadow(textRenderer,"⚙",gearX+15,buttonY+9,WHITE);
         int bx=x+50,bw=w-64;int state=!m.ready()?0xFF25282C:(enabled?0xFF174B20:0xFF202326);
         ctx.fill(bx,buttonY,bx+bw,buttonY+27,state);
         ctx.drawCenteredTextWithShadow(textRenderer,!m.ready()?"W PLANACH":(enabled?"Enabled":"Disabled"),bx+bw/2,buttonY+9,!m.ready()?MUTED:(enabled?GREEN:MUTED));
+    }
+
+    private ItemStack moduleIcon(String id) {
+        return switch (id) {
+            case "fps" -> new ItemStack(Items.CLOCK);
+            case "cps" -> new ItemStack(Items.STONE_BUTTON);
+            case "coordinates" -> new ItemStack(Items.COMPASS);
+            case "ping" -> new ItemStack(Items.ENDER_PEARL);
+            case "clock" -> new ItemStack(Items.CLOCK);
+            case "keystrokes" -> new ItemStack(Items.OAK_SIGN);
+            case "armor" -> new ItemStack(Items.IRON_CHESTPLATE);
+            case "direction" -> new ItemStack(Items.RECOVERY_COMPASS);
+            case "speed" -> new ItemStack(Items.FEATHER);
+            case "durability" -> new ItemStack(Items.ANVIL);
+            case "itemcount" -> new ItemStack(Items.HOPPER);
+            case "crosshair" -> new ItemStack(Items.TARGET);
+            case "brand" -> new ItemStack(Items.NETHER_STAR);
+            case "zoom" -> new ItemStack(Items.SPYGLASS);
+            case "togglesprint" -> new ItemStack(Items.SUGAR);
+            case "perspective" -> new ItemStack(Items.ENDER_EYE);
+            case "freelook" -> new ItemStack(Items.SPYGLASS);
+            case "motionblur" -> new ItemStack(Items.GLOW_INK_SAC);
+            case "fullbright" -> new ItemStack(Items.GLOWSTONE);
+            case "timechanger" -> new ItemStack(Items.CLOCK);
+            case "clearwater" -> new ItemStack(Items.WATER_BUCKET);
+            case "waypoints" -> new ItemStack(Items.FILLED_MAP);
+            case "itemphysics" -> new ItemStack(Items.DIAMOND);
+            case "status" -> new ItemStack(Items.POTION);
+            case "biome" -> new ItemStack(Items.GRASS_BLOCK);
+            case "tab" -> new ItemStack(Items.PLAYER_HEAD);
+            case "scoreboard" -> new ItemStack(Items.WRITABLE_BOOK);
+            case "chat" -> new ItemStack(Items.PAPER);
+            case "profiles" -> new ItemStack(Items.BOOK);
+            case "modmanager" -> new ItemStack(Items.CRAFTING_TABLE);
+            case "voice" -> new ItemStack(Items.NOTE_BLOCK);
+            case "friends" -> new ItemStack(Items.PLAYER_HEAD);
+            default -> new ItemStack(Items.AMETHYST_SHARD);
+        };
     }
 
     private void drawDetails(DrawContext ctx, int mx, int my) {
