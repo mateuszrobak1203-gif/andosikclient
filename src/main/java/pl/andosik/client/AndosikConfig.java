@@ -18,6 +18,12 @@ public final class AndosikConfig {
     public static boolean showPing = true;
     public static boolean showClock = false;
     public static boolean showKeystrokes = true;
+    public static boolean showArmor = true;
+    public static boolean showDirection = false;
+    public static boolean showSpeed = false;
+    public static boolean showDurability = false;
+    public static boolean showItemCount = false;
+    public static boolean showCrosshair = false;
     public static boolean fpsLabel = true;
     public static boolean coordinateDecimals = true;
     public static boolean pingUnit = true;
@@ -49,6 +55,12 @@ public final class AndosikConfig {
         showPing = Boolean.parseBoolean(p.getProperty("hud.ping", "true"));
         showClock = Boolean.parseBoolean(p.getProperty("hud.clock", "false"));
         showKeystrokes = Boolean.parseBoolean(p.getProperty("hud.keystrokes", "true"));
+        showArmor = Boolean.parseBoolean(p.getProperty("hud.armor", "true"));
+        showDirection = Boolean.parseBoolean(p.getProperty("hud.direction", "false"));
+        showSpeed = Boolean.parseBoolean(p.getProperty("hud.speed", "false"));
+        showDurability = Boolean.parseBoolean(p.getProperty("hud.durability", "false"));
+        showItemCount = Boolean.parseBoolean(p.getProperty("hud.itemCount", "false"));
+        showCrosshair = Boolean.parseBoolean(p.getProperty("hud.crosshair", "false"));
         fpsLabel = Boolean.parseBoolean(p.getProperty("settings.fpsLabel", "true"));
         coordinateDecimals = Boolean.parseBoolean(p.getProperty("settings.coordinateDecimals", "true"));
         pingUnit = Boolean.parseBoolean(p.getProperty("settings.pingUnit", "true"));
@@ -73,6 +85,12 @@ public final class AndosikConfig {
         p.setProperty("hud.ping", Boolean.toString(showPing));
         p.setProperty("hud.clock", Boolean.toString(showClock));
         p.setProperty("hud.keystrokes", Boolean.toString(showKeystrokes));
+        p.setProperty("hud.armor", Boolean.toString(showArmor));
+        p.setProperty("hud.direction", Boolean.toString(showDirection));
+        p.setProperty("hud.speed", Boolean.toString(showSpeed));
+        p.setProperty("hud.durability", Boolean.toString(showDurability));
+        p.setProperty("hud.itemCount", Boolean.toString(showItemCount));
+        p.setProperty("hud.crosshair", Boolean.toString(showCrosshair));
         p.setProperty("settings.fpsLabel", Boolean.toString(fpsLabel));
         p.setProperty("settings.coordinateDecimals", Boolean.toString(coordinateDecimals));
         p.setProperty("settings.pingUnit", Boolean.toString(pingUnit));
