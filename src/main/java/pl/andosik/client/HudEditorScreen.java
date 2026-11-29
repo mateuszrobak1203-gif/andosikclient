@@ -4,43 +4,68 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** Simple in-game editor for positioning the WASD/JUMP widget. */
+/** Drag-and-drop editor for every built-in Andosik HUD widget. */
 public class HudEditorScreen extends Screen {
-    private int widgetX;
-    private int widgetY;
-    private boolean dragging;
-    private double dragOffsetX;
-    private double dragOffsetY;
+    private static final String[] IDS = {"BRAND", "FPS", "CPS", "COORDINATES", "PING", "CLOCK", "KEYSTROKES"};
+    private static final String[] LABELS = {"ANDOSIK CLIENT", "FPS: 144", "CPS: 8", "XYZ: 120 / 64 / -230", "PING: 24 ms", "TIME: 21:34", "WASD + JUMP"};
+    private final int[] xs = new int[IDS.length];
+    private final int[] ys = new int[IDS.length];
+    private int selected = -1;
+    private double offsetX, offsetY;
 
-    public HudEditorScreen() {
-        super(Text.literal("Andosik HUD Editor"));
-    }
+    public HudEditorScreen() { super(Text.literal("Andosik HUD Editor")); }
 
     @Override
     protected void init() {
-        widgetX = AndosikConfig.keystrokesX < 0 ? Math.max(4, width - 86) : AndosikConfig.keystrokesX;
-        widgetY = AndosikConfig.keystrokesY;
-        clampPosition();
+        int right = Math.max(8, width - 104);
+        int[] defaultX = {8, 8, 8, 8, 8, 8, right};
+        int[] defaultY = {8, 21, 33, 45, 57, 69, 18};
+        int[] savedX = {AndosikConfig.brandX, AndosikConfig.fpsX, AndosikConfig.cpsX,
+                AndosikConfig.coordinatesX, AndosikConfig.pingX, AndosikConfig.clockX, AndosikConfig.keystrokesX};
+        int[] savedY = {AndosikConfig.brandY, AndosikConfig.fpsY, AndosikConfig.cpsY,
+                AndosikConfig.coordinatesY, AndosikConfig.pingY, AndosikConfig.clockY, AndosikConfig.keystrokesY};
+        for (int i = 0; i < IDS.length; i++) {
+            xs[i] = savedX[i] < 0 ? defaultX[i] : savedX[i];
+            ys[i] = savedY[i] < 0 ? defaultY[i] : savedY[i];
+            clamp(i);
+        }
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x99050A12);
-        ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", width / 2, 22, 0xFFFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, "PRZECIĄGNIJ MODUŁ WASD + JUMP W DOWOLNE MIEJSCE", width / 2, 40, 0xFF75B9FF);
+        ctx.fill(0, 0, width, height, 0xE6050A12);
+        ctx.drawCenteredTextWithShadow(textRenderer, "ANDOSIK  •  HUD EDITOR", width / 2, 18, 0xFFFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "PRZECIĄGAJ KAŻDY ELEMENT OSOBNO — POZYCJE ZAPISUJĄ SIĘ AUTOMATYCZNIE", width / 2, 36, 0xFF75B9FF);
+        for (int x = 0; x < width; x += 20) ctx.fill(x, 60, x + 1, height - 34, 0x182F80C8);
+        for (int y = 60; y < height - 34; y += 20) ctx.fill(0, y, width, y + 1, 0x182F80C8);
 
-        // A subtle grid makes alignment easier.
-        for (int x = 0; x < width; x += 20) ctx.fill(x, 65, x + 1, height - 35, 0x182F80C8);
-        for (int y = 65; y < height - 35; y += 20) ctx.fill(0, y, width, y + 1, 0x182F80C8);
+        for (int i = 0; i < IDS.length; i++) {
+            if (i == 6) drawKeysPreview(ctx, i);
+            else drawWidget(ctx, i);
+        }
+        ctx.drawCenteredTextWithShadow(textRenderer, "ZŁAP ELEMENT LEWYM PRZYCISKIEM MYSZY I PRZENIEŚ W DOWOLNE MIEJSCE", width / 2, height - 24, 0xFFE7EEF8);
+        ctx.drawTextWithShadow(textRenderer, "ESC  •  POWRÓT DO GRY", 12, 12, 0xFFB8C7D9);
+        if (selected >= 0) ctx.drawCenteredTextWithShadow(textRenderer, "Przesuwasz: " + LABELS[selected], width / 2, 53, 0xFF75B9FF);
+    }
 
-        drawKey(ctx, "W", widgetX + 20, widgetY);
-        drawKey(ctx, "A", widgetX, widgetY + 18);
-        drawKey(ctx, "S", widgetX + 20, widgetY + 18);
-        drawKey(ctx, "D", widgetX + 40, widgetY + 18);
-        if (AndosikConfig.keystrokesJump) drawKey(ctx, "JUMP", widgetX, widgetY + 36);
+    private void drawWidget(DrawContext ctx, int i) {
+        String label = LABELS[i];
+        int w = Math.max(58, textRenderer.getWidth(label) + 12);
+        int h = 20;
+        boolean active = i == selected;
+        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + h, active ? 0xFF245A88 : 0xE0172638);
+        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + 2, 0xFF2388E8);
+        ctx.drawTextWithShadow(textRenderer, label, xs[i] + 6, ys[i] + 6, i == 0 ? 0xFF75B9FF : 0xFFFFFFFF);
+    }
 
-        ctx.drawCenteredTextWithShadow(textRenderer, "ZŁAP I PRZECIĄGNIJ  •  ZAPIS AUTOMATYCZNY PO PUSZCZENIU", width / 2, height - 27, 0xFFE7EEF8);
-        ctx.drawTextWithShadow(textRenderer, "ESC  •  ZAMKNIJ", 12, 12, 0xFFB8C7D9);
+    private void drawKeysPreview(DrawContext ctx, int i) {
+        int x = xs[i], y = ys[i];
+        drawKey(ctx, "W", x + 20, y);
+        drawKey(ctx, "A", x, y + 18);
+        drawKey(ctx, "S", x + 20, y + 18);
+        drawKey(ctx, "D", x + 40, y + 18);
+        if (AndosikConfig.keystrokesJump) drawKey(ctx, "JUMP", x, y + 36);
+        if (i == selected) ctx.drawTextWithShadow(textRenderer, "WASD + JUMP", x, y + 54, 0xFF75B9FF);
     }
 
     private void drawKey(DrawContext ctx, String label, int x, int y) {
@@ -50,24 +75,35 @@ public class HudEditorScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, label, x + w / 2, y + 4, 0xFFFFFFFF);
     }
 
+    private int widgetWidth(int i) {
+        if (i == 6) return 80;
+        return Math.max(58, textRenderer.getWidth(LABELS[i]) + 12);
+    }
+
+    private int widgetHeight(int i) { return i == 6 ? (AndosikConfig.keystrokesJump ? 52 : 34) : 20; }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseX >= widgetX - 4 && mouseX <= widgetX + 86
-                && mouseY >= widgetY - 4 && mouseY <= widgetY + 56) {
-            dragging = true;
-            dragOffsetX = mouseX - widgetX;
-            dragOffsetY = mouseY - widgetY;
-            return true;
+        if (button == 0) {
+            for (int i = IDS.length - 1; i >= 0; i--) {
+                if (mouseX >= xs[i] && mouseX <= xs[i] + widgetWidth(i)
+                        && mouseY >= ys[i] && mouseY <= ys[i] + widgetHeight(i)) {
+                    selected = i;
+                    offsetX = mouseX - xs[i];
+                    offsetY = mouseY - ys[i];
+                    return true;
+                }
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging && button == 0) {
-            widgetX = (int) (mouseX - dragOffsetX);
-            widgetY = (int) (mouseY - dragOffsetY);
-            clampPosition();
+        if (selected >= 0 && button == 0) {
+            xs[selected] = (int) (mouseX - offsetX);
+            ys[selected] = (int) (mouseY - offsetY);
+            clamp(selected);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -75,23 +111,32 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && dragging) {
-            dragging = false;
-            AndosikConfig.keystrokesX = widgetX;
-            AndosikConfig.keystrokesY = widgetY;
+        if (button == 0 && selected >= 0) {
+            savePosition(selected);
+            selected = -1;
             AndosikConfig.save();
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    private void clampPosition() {
-        widgetX = Math.max(2, Math.min(widgetX, width - 84));
-        widgetY = Math.max(2, Math.min(widgetY, height - 54));
+    private void savePosition(int i) {
+        switch (i) {
+            case 0 -> { AndosikConfig.brandX = xs[i]; AndosikConfig.brandY = ys[i]; }
+            case 1 -> { AndosikConfig.fpsX = xs[i]; AndosikConfig.fpsY = ys[i]; }
+            case 2 -> { AndosikConfig.cpsX = xs[i]; AndosikConfig.cpsY = ys[i]; }
+            case 3 -> { AndosikConfig.coordinatesX = xs[i]; AndosikConfig.coordinatesY = ys[i]; }
+            case 4 -> { AndosikConfig.pingX = xs[i]; AndosikConfig.pingY = ys[i]; }
+            case 5 -> { AndosikConfig.clockX = xs[i]; AndosikConfig.clockY = ys[i]; }
+            case 6 -> { AndosikConfig.keystrokesX = xs[i]; AndosikConfig.keystrokesY = ys[i]; }
+        }
+    }
+
+    private void clamp(int i) {
+        xs[i] = Math.max(2, Math.min(xs[i], Math.max(2, width - widgetWidth(i) - 2)));
+        ys[i] = Math.max(62, Math.min(ys[i], Math.max(62, height - widgetHeight(i) - 36)));
     }
 
     @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    public boolean shouldPause() { return false; }
 }
