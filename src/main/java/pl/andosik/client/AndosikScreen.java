@@ -13,16 +13,16 @@ import java.util.Locale;
  * Minecraft client launchers, while all artwork and implementation are original.
  */
 public class AndosikScreen extends Screen {
-    private static final int BG = 0xFF17191F;
-    private static final int PANEL = 0xFF111318;
-    private static final int CARD = 0xFF20232B;
-    private static final int CARD_HOVER = 0xFF2B303B;
-    private static final int LINE = 0xFF343945;
-    private static final int RED = 0xFF8B5CF6;
-    private static final int RED_DARK = 0xFF382A55;
-    private static final int WHITE = 0xFFF4F5F8;
-    private static final int MUTED = 0xFF9AA1AE;
-    private static final int GREEN = 0xFF43D18B;
+    private static final int BG = 0xF20B0D10;
+    private static final int PANEL = 0xF20B0D10;
+    private static final int CARD = 0xFF101316;
+    private static final int CARD_HOVER = 0xFF303943;
+    private static final int LINE = 0xFF20252B;
+    private static final int RED = 0xFFE6333A;
+    private static final int RED_DARK = 0xFF642126;
+    private static final int WHITE = 0xFFF2F2F2;
+    private static final int MUTED = 0xFF92969C;
+    private static final int GREEN = 0xFF36B94A;
 
     private record Module(String id, String name, String description, String category, String shortcut, boolean ready) {}
     private static final Module[] MODULES = {
@@ -70,54 +70,40 @@ public class AndosikScreen extends Screen {
     public AndosikScreen() { super(Text.literal("Andosik Client")); }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0xE9000000);
-        panelW = Math.min(1120, width - 24);
-        panelH = Math.min(680, height - 24);
-        panelX = (width - panelW) / 2;
-        panelY = (height - panelH) / 2;
-        sidebarW = 190;
-        contentX = panelX + sidebarW + 24;
-        contentY = panelY + 82;
-        contentW = panelW - sidebarW - 48;
-
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
-        ctx.fill(panelX, panelY, panelX + sidebarW, panelY + panelH, PANEL);
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
-        ctx.fill(panelX + sidebarW, panelY + 58, panelX + panelW, panelY + 59, LINE);
-        drawLogo(ctx, panelX + 18, panelY + 16);
-        ctx.drawText(textRenderer, "ANDOSIK", panelX + 51, panelY + 18, WHITE, true);
-        ctx.drawText(textRenderer, "CLIENT  •  BLUE EDITION", panelX + 51, panelY + 32, MUTED, false);
-
-        int searchW = Math.min(300, Math.max(170, contentW / 3));
-        int searchX = panelX + panelW - searchW - 22;
-        int searchY = panelY + 17;
-        boolean searchHover = inside(mouseX, mouseY, searchX, searchY, searchW, 27);
-        ctx.fill(searchX, searchY, searchX + searchW, searchY + 27, searchHover || searchFocused ? CARD_HOVER : CARD);
-        ctx.drawText(textRenderer, "⌕", searchX + 9, searchY + 8, MUTED, false);
-        ctx.drawText(textRenderer, search.isEmpty() ? "Szukaj modułów..." : search, searchX + 27, searchY + 9, search.isEmpty() ? MUTED : WHITE, false);
-        ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 104, panelY + 43, MUTED, false);
-
-        ctx.drawText(textRenderer, "NAWIGACJA", panelX + 18, panelY + 76, MUTED, true);
-        for (int i = 0; i < NAV.length; i++) drawNav(ctx, i, mouseX, mouseY);
-
-        ctx.fill(panelX + 14, panelY + panelH - 54, panelX + sidebarW - 14, panelY + panelH - 53, LINE);
-        ctx.fill(panelX + 18, panelY + panelH - 41, panelX + 30, panelY + panelH - 29, RED);
-        ctx.drawText(textRenderer, "A", panelX + 20, panelY + panelH - 40, WHITE, true);
-        ctx.drawText(textRenderer, "Andosik Client", panelX + 35, panelY + panelH - 40, WHITE, true);
-        ctx.drawText(textRenderer, "Wersja 0.2.0-dev", panelX + 35, panelY + panelH - 27, MUTED, false);
-
-        ctx.drawText(textRenderer, page.equals("START") ? "WITAJ W ANDOSIK CLIENT" : page, contentX, panelY + 76, WHITE, true);
-        ctx.drawText(textRenderer, pageSubtitle(), contentX, panelY + 94, MUTED, false);
-
-        if (!selectedId.isEmpty()) drawDetails(ctx, mouseX, mouseY);
-        else if (page.equals("START")) drawDashboard(ctx, mouseX, mouseY);
-        else if (page.equals("USTAWIENIA")) drawSettings(ctx);
-        else drawModuleGrid(ctx, mouseX, mouseY);
-
-        ctx.fill(panelX + sidebarW, panelY + panelH - 30, panelX + panelW, panelY + panelH - 29, LINE);
-        ctx.drawText(textRenderer, "ANDOSIK CLIENT  /  BLUE EDITION", contentX, panelY + panelH - 19, MUTED, false);
-        ctx.drawText(textRenderer, page + (selectedId.isEmpty() ? "" : "  /  USTAWIENIA"), panelX + panelW - 175, panelY + panelH - 19, RED, false);
+    public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
+        ctx.fill(0,0,width,height,0x99000000);
+        panelW=Math.min(1120,width-36); panelH=Math.min(625,height-34);
+        panelX=(width-panelW)/2; panelY=(height-panelH)/2; sidebarW=0;
+        contentX=panelX+20; contentY=panelY+150; contentW=panelW-40;
+        ctx.fill(panelX,panelY,panelX+panelW,panelY+panelH,PANEL);
+        ctx.fill(panelX,panelY,panelX+panelW,panelY+2,RED);
+        drawLogo(ctx,panelX+18,panelY+20);
+        ctx.drawText(textRenderer,"MOD MENU",panelX+55,panelY+23,WHITE,true);
+        ctx.fill(panelX+174,panelY+15,panelX+360,panelY+47,CARD);
+        ctx.drawText(textRenderer,"☾   ANDOSIK CLIENT",panelX+186,panelY+27,WHITE,true);
+        String[] icons={"▦","⚙","▤","♧","◈","▣","☏","◎"};
+        int iy=panelY+62;
+        for(int i=0;i<icons.length;i++){int x=panelX+18+i*61;boolean active=i==0;
+            ctx.fill(x,iy,x+49,iy+43,active?RED:CARD);
+            ctx.drawCenteredTextWithShadow(textRenderer,icons[i],x+24,iy+15,WHITE);}
+        ctx.fill(panelX+panelW-42,iy+7,panelX+panelW-2,iy+47,CARD);
+        ctx.drawCenteredTextWithShadow(textRenderer,"×",panelX+panelW-22,iy+20,RED);
+        int top=panelY+112,fx=contentX;
+        String[] filters={"All","New","HUD","Hypixel","PvP"};int[] widths={64,64,64,78,64};
+        for(int i=0;i<filters.length;i++){boolean active=(i==0&&page.equals("START"))||(i==2&&page.equals("HUD"))||(i==1&&page.equals("RUCH"));
+            ctx.fill(fx,top,fx+widths[i],top+30,active?RED:CARD);
+            ctx.drawCenteredTextWithShadow(textRenderer,filters[i],fx+widths[i]/2,top+10,active?WHITE:MUTED);fx+=widths[i]+8;}
+        int searchW=250,searchX=panelX+panelW-searchW-110;
+        ctx.fill(searchX,top,searchX+searchW,top+30,CARD);
+        ctx.drawText(textRenderer,search.isEmpty()?"Search":search,searchX+12,top+11,search.isEmpty()?MUTED:WHITE,false);
+        ctx.fill(searchX+searchW+10,top,searchX+searchW+44,top+30,CARD);
+        ctx.drawCenteredTextWithShadow(textRenderer,"♥",searchX+27,top+10,MUTED);
+        ctx.fill(searchX+searchW+52,top,searchX+searchW+86,top+30,CARD);
+        ctx.drawCenteredTextWithShadow(textRenderer,"▦",searchX+searchW+69,top+10,MUTED);
+        if(!selectedId.isEmpty())drawDetails(ctx,mouseX,mouseY);
+        else if(page.equals("USTAWIENIA"))drawSettings(ctx);
+        else drawModuleGrid(ctx,mouseX,mouseY);
+        ctx.drawText(textRenderer,"ANDOSIK CLIENT  •  A CROWN EDITION",contentX,panelY+panelH-16,MUTED,false);
     }
 
     private String pageSubtitle() {
@@ -186,31 +172,14 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, "›", x + w - 18, y + 20, RED, true);
     }
 
-    private void drawModuleGrid(DrawContext ctx, int mx, int my) {
-        if (page.equals("HUD")) {
-            int bx = contentX + contentW - 116, by = contentY - 8;
-            boolean hover = inside(mx, my, bx, by, 112, 25);
-            ctx.fill(bx, by, bx + 112, by + 25, hover ? 0xFF1976D2 : RED_DARK);
-            ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", bx + 56, by + 8, WHITE);
-        }
-        List<Module> shown = visibleModules();
-        int columns = contentW >= 560 ? 2 : 1;
-        int gap = 10;
-        int cardW = (contentW - gap * (columns - 1)) / columns;
-        int cardH = 70;
-        int startY = contentY + 29;
-        int visibleRows = Math.max(1, (panelY + panelH - 45 - startY) / (cardH + 9));
-        int maxScroll = Math.max(0, (int)Math.ceil((double)shown.size() / columns) - visibleRows);
-        scroll = Math.max(0, Math.min(scroll, maxScroll));
-        for (int i = scroll * columns; i < shown.size() && i < (scroll + visibleRows) * columns; i++) {
-            Module m = shown.get(i);
-            int local = i - scroll * columns;
-            int x = contentX + (local % columns) * (cardW + gap);
-            int y = startY + (local / columns) * (cardH + 9);
-            drawModuleCard(ctx, m, x, y, cardW, cardH, mx, my);
-        }
-        if (shown.isEmpty()) ctx.drawText(textRenderer, "Nie znaleziono modułów.", contentX, startY + 12, MUTED, false);
-        if (maxScroll > 0) ctx.drawText(textRenderer, "Użyj kółka myszy, aby przewijać listę  •  " + (scroll + 1) + "/" + (maxScroll + 1), contentX, panelY + panelH - 43, MUTED, false);
+    private void drawModuleGrid(DrawContext ctx,int mx,int my){
+        List<Module> shown=visibleModules();int columns=4,gap=10,cardW=(contentW-gap*3)/4,cardH=148,startY=contentY+4;
+        int visibleRows=Math.max(1,(panelY+panelH-34-startY)/(cardH+10));
+        int maxScroll=Math.max(0,(int)Math.ceil((double)shown.size()/columns)-visibleRows);scroll=Math.max(0,Math.min(scroll,maxScroll));
+        for(int i=scroll*columns;i<shown.size()&&i<(scroll+visibleRows)*columns;i++){
+            int local=i-scroll*columns,x=contentX+(local%columns)*(cardW+gap),y=startY+(local/columns)*(cardH+10);
+            drawModuleCard(ctx,shown.get(i),x,y,cardW,cardH,mx,my);}
+        if(shown.isEmpty())ctx.drawText(textRenderer,"No modules found.",contentX,startY+15,MUTED,false);
     }
 
     private List<Module> visibleModules() {
@@ -224,23 +193,18 @@ public class AndosikScreen extends Screen {
         return result;
     }
 
-    private void drawModuleCard(DrawContext ctx, Module m, int x, int y, int w, int h, int mx, int my) {
-        boolean hover = inside(mx, my, x, y, w, h);
-        boolean enabled = isEnabled(m.id());
-        ctx.fill(x, y, x + w, y + h, hover ? CARD_HOVER : CARD);\n        ctx.fill(x, y, x + w, y + 1, hover ? RED : LINE);\n        ctx.fill(x, y + h - 1, x + w, y + h, LINE);
-        ctx.fill(x, y, x + 2, y + h, m.ready() ? (enabled ? RED : LINE) : 0xFFB8C6D6);
-        ctx.drawText(textRenderer, m.name(), x + 12, y + 10, WHITE, true);
-        ctx.drawText(textRenderer, trim(m.description(), w - 24), x + 12, y + 27, MUTED, false);
-        String status = m.ready() ? (m.shortcut().isEmpty() ? (enabled ? "WŁĄCZONY" : "WYŁĄCZONY") : "KLAWISZ  " + m.shortcut()) : "W PLANACH";
-        int statusColor = m.ready() ? (enabled ? GREEN : MUTED) : 0xFFB27A31;
-        ctx.drawText(textRenderer, status, x + 12, y + 49, statusColor, true);
-        if (m.ready() && m.shortcut().isEmpty()) {
-            int sx = x + w - 48, sy = y + 42;
-            ctx.fill(sx, sy, sx + 36, sy + 17, enabled ? RED_DARK : 0xFF3A404C);
-            ctx.fill(enabled ? sx + 21 : sx + 3, sy + 3, enabled ? sx + 33 : sx + 15, sy + 14, enabled ? RED : 0xFF818A99);
-        } else {
-            ctx.drawText(textRenderer, m.ready() ? "USTAWIENIA  ›" : "WKRÓTCE", x + w - 91, y + 50, m.ready() ? RED : MUTED, false);
-        }
+    private void drawModuleCard(DrawContext ctx,Module m,int x,int y,int w,int h,int mx,int my){
+        boolean hover=inside(mx,my,x,y,w,h),enabled=isEnabled(m.id());
+        ctx.fill(x,y,x+w,y+h,hover?CARD_HOVER:CARD);ctx.fill(x,y,x+w,y+1,LINE);ctx.fill(x,y+h-1,x+w,y+h,LINE);
+        ctx.drawText(textRenderer,m.name(),x+14,y+16,WHITE,true);ctx.drawText(textRenderer,"♥",x+w-25,y+15,MUTED,true);
+        String glyph=switch(m.id()){case "fps"->"▥";case "cps"->"⌁";case "coordinates"->"⌖";case "ping"->"◉";case "clock"->"◷";case "keystrokes"->"⌨";case "armor"->"♜";case "direction"->"➤";case "speed"->"➟";case "durability"->"▤";case "zoom"->"⌕";case "togglesprint"->"➤";case "voice"->"♫";default->"◇";};
+        ctx.drawCenteredTextWithShadow(textRenderer,glyph,x+w/2,y+57,m.ready()?WHITE:MUTED);
+        ctx.drawCenteredTextWithShadow(textRenderer,trim(m.description(),w-28),x+w/2,y+83,MUTED);
+        int gearX=x+14,buttonY=y+h-37;ctx.fill(gearX,buttonY,gearX+30,buttonY+27,0xFF20252A);
+        ctx.drawCenteredTextWithShadow(textRenderer,"⚙",gearX+15,buttonY+9,WHITE);
+        int bx=x+50,bw=w-64;int state=!m.ready()?0xFF25282C:(enabled?0xFF174B20:0xFF202326);
+        ctx.fill(bx,buttonY,bx+bw,buttonY+27,state);
+        ctx.drawCenteredTextWithShadow(textRenderer,!m.ready()?"W PLANACH":(enabled?"Enabled":"Disabled"),bx+bw/2,buttonY+9,!m.ready()?MUTED:(enabled?GREEN:MUTED));
     }
 
     private void drawDetails(DrawContext ctx, int mx, int my) {
