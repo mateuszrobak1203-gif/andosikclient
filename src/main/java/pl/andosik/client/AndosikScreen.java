@@ -21,7 +21,9 @@ public class AndosikScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
+        // Draw a simple dim overlay instead of Minecraft's blurred screen background.
+        // This keeps the client menu and every label perfectly sharp.
+        ctx.fill(0, 0, width, height, 0xD9000000);
         panelW = Math.min(650, width - 32);
         panelH = Math.min(390, height - 32);
         panelX = (width - panelW) / 2;
