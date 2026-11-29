@@ -11,11 +11,15 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 public class AndosikClient implements ClientModInitializer {
     private static KeyBinding openMenu;
+    private static final Deque<Long> leftClicks = new ArrayDeque<>();
+    private static boolean leftMouseWasDown;
 
     @Override
     public void onInitializeClient() {
@@ -33,6 +37,15 @@ public class AndosikClient implements ClientModInitializer {
                     client.setScreen(new AndosikScreen());
                 }
             }
+            if (client.player != null && client.currentScreen == null) {
+                boolean leftDown = GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
+                if (leftDown && !leftMouseWasDown) leftClicks.addLast(System.currentTimeMillis());
+                leftMouseWasDown = leftDown;
+            } else {
+                leftMouseWasDown = false;
+            }
+            long cutoff = System.currentTimeMillis() - 1000L;
+            while (!leftClicks.isEmpty() && leftClicks.peekFirst() < cutoff) leftClicks.removeFirst();
         });
 
         HudRenderCallback.EVENT.register((DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> {
@@ -48,6 +61,10 @@ public class AndosikClient implements ClientModInitializer {
 
             if (AndosikConfig.showFps) {
                 context.drawText(mc.textRenderer, Text.literal("FPS: " + mc.getCurrentFps()), x, y, white, true);
+                y += 12;
+            }
+            if (AndosikConfig.showCps) {
+                context.drawText(mc.textRenderer, Text.literal("CPS: " + leftClicks.size()), x, y, white, true);
                 y += 12;
             }
             if (AndosikConfig.showCoordinates) {
