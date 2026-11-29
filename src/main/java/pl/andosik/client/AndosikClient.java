@@ -107,8 +107,9 @@ public class AndosikClient implements ClientModInitializer {
             }
 
             if (AndosikConfig.showKeystrokes) {
-                int kx = 8;
-                int ky = mc.getWindow().getScaledHeight() - 55;
+                int kx = AndosikConfig.keystrokesX < 0
+                        ? mc.getWindow().getScaledWidth() - 86 : AndosikConfig.keystrokesX;
+                int ky = AndosikConfig.keystrokesY;
                 drawKey(context, mc, "W", mc.options.forwardKey, kx + 20, ky);
                 drawKey(context, mc, "A", mc.options.leftKey, kx, ky + 18);
                 drawKey(context, mc, "S", mc.options.backKey, kx + 20, ky + 18);
