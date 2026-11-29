@@ -18,6 +18,12 @@ public final class AndosikConfig {
     public static boolean showPing = true;
     public static boolean showClock = false;
     public static boolean showKeystrokes = true;
+    public static boolean fpsLabel = true;
+    public static boolean coordinateDecimals = true;
+    public static boolean pingUnit = true;
+    public static boolean clock24Hour = true;
+    public static boolean keystrokesJump = true;
+    public static boolean cpsLabel = true;
 
     private AndosikConfig() {}
 
@@ -35,6 +41,12 @@ public final class AndosikConfig {
         showPing = Boolean.parseBoolean(p.getProperty("hud.ping", "true"));
         showClock = Boolean.parseBoolean(p.getProperty("hud.clock", "false"));
         showKeystrokes = Boolean.parseBoolean(p.getProperty("hud.keystrokes", "true"));
+        fpsLabel = Boolean.parseBoolean(p.getProperty("settings.fpsLabel", "true"));
+        coordinateDecimals = Boolean.parseBoolean(p.getProperty("settings.coordinateDecimals", "true"));
+        pingUnit = Boolean.parseBoolean(p.getProperty("settings.pingUnit", "true"));
+        clock24Hour = Boolean.parseBoolean(p.getProperty("settings.clock24Hour", "true"));
+        keystrokesJump = Boolean.parseBoolean(p.getProperty("settings.keystrokesJump", "true"));
+        cpsLabel = Boolean.parseBoolean(p.getProperty("settings.cpsLabel", "true"));
     }
 
     public static void save() {
@@ -45,6 +57,12 @@ public final class AndosikConfig {
         p.setProperty("hud.ping", Boolean.toString(showPing));
         p.setProperty("hud.clock", Boolean.toString(showClock));
         p.setProperty("hud.keystrokes", Boolean.toString(showKeystrokes));
+        p.setProperty("settings.fpsLabel", Boolean.toString(fpsLabel));
+        p.setProperty("settings.coordinateDecimals", Boolean.toString(coordinateDecimals));
+        p.setProperty("settings.pingUnit", Boolean.toString(pingUnit));
+        p.setProperty("settings.clock24Hour", Boolean.toString(clock24Hour));
+        p.setProperty("settings.keystrokesJump", Boolean.toString(keystrokesJump));
+        p.setProperty("settings.cpsLabel", Boolean.toString(cpsLabel));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
