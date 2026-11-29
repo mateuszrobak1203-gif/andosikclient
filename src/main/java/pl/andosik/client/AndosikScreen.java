@@ -62,8 +62,12 @@ public class AndosikScreen extends Screen {
             ctx.fill(contentX, contentY + 45, panelX + panelW - 18, contentY + 108, PANEL);
             ctx.drawText(textRenderer, "Otwieranie menu", contentX + 12, contentY + 58, TEXT, true);
             ctx.drawText(textRenderer, "Zmień klawisz w Opcje → Sterowanie → Andosik Client.", contentX + 12, contentY + 77, MUTED, false);
-            ctx.drawText(textRenderer, "Domyślny klawisz: P", contentX + 12, contentY + 93, BLUE, false);
-            ctx.drawText(textRenderer, "Ustawienia HUD zapisują się automatycznie.", contentX, contentY + 125, MUTED, false);
+            ctx.drawText(textRenderer, "Domyślny klawisz menu: P", contentX + 12, contentY + 93, BLUE, false);
+            ctx.fill(contentX, contentY + 120, panelX + panelW - 18, contentY + 190, PANEL);
+            ctx.drawText(textRenderer, "ZOOM", contentX + 12, contentY + 132, TEXT, true);
+            ctx.drawText(textRenderer, "Przytrzymaj C, aby przybliżyć obraz.", contentX + 12, contentY + 149, MUTED, false);
+            ctx.drawText(textRenderer, "TOGGLE SPRINT", contentX + 12, contentY + 169, TEXT, true);
+            ctx.drawText(textRenderer, "Naciśnij G, aby włączyć lub wyłączyć sprint.", contentX + 12, contentY + 184, MUTED, false);
         } else {
             ctx.fill(contentX, contentY + 45, panelX + panelW - 18, contentY + 130, PANEL);
             ctx.drawText(textRenderer, "ANDOSIK CLIENT", contentX + 12, contentY + 58, TEXT, true);
