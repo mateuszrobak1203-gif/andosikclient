@@ -13,16 +13,16 @@ import java.util.Locale;
  * Minecraft client launchers, while all artwork and implementation are original.
  */
 public class AndosikScreen extends Screen {
-    private static final int BG = 0xFF101114;
-    private static final int PANEL = 0xFF181A1F;
-    private static final int CARD = 0xFF202329;
-    private static final int CARD_HOVER = 0xFF292D35;
-    private static final int LINE = 0xFF30343D;
-    private static final int RED = 0xFFE0444B;
-    private static final int RED_DARK = 0xFF492327;
-    private static final int WHITE = 0xFFF4F5F7;
-    private static final int MUTED = 0xFF9298A3;
-    private static final int GREEN = 0xFF58C58A;
+    private static final int BG = 0xFFF7FAFE;
+    private static final int PANEL = 0xFFEDF3FA;
+    private static final int CARD = 0xFFFFFFFF;
+    private static final int CARD_HOVER = 0xFFEAF3FC;
+    private static final int LINE = 0xFFDCE6F1;
+    private static final int RED = 0xFF2588E8;
+    private static final int RED_DARK = 0xFFDCEEFF;
+    private static final int WHITE = 0xFF182B40;
+    private static final int MUTED = 0xFF718399;
+    private static final int GREEN = 0xFF25A879;
 
     private record Module(String id, String name, String description, String category, String shortcut, boolean ready) {}
     private static final Module[] MODULES = {
@@ -87,18 +87,18 @@ public class AndosikScreen extends Screen {
         ctx.fill(panelX + sidebarW, panelY + 58, panelX + panelW, panelY + 59, LINE);
         drawLogo(ctx, panelX + 18, panelY + 16);
         ctx.drawText(textRenderer, "ANDOSIK", panelX + 51, panelY + 18, WHITE, true);
-        ctx.drawText(textRenderer, "CLIENT  •  1.21.4", panelX + 51, panelY + 32, MUTED, false);
+        ctx.drawText(textRenderer, "CLIENT  •  BLUE EDITION", panelX + 51, panelY + 32, MUTED, false);
 
         int searchW = Math.min(260, Math.max(150, contentW / 3));
         int searchX = panelX + panelW - searchW - 22;
         int searchY = panelY + 17;
         boolean searchHover = inside(mouseX, mouseY, searchX, searchY, searchW, 27);
-        ctx.fill(searchX, searchY, searchX + searchW, searchY + 27, searchHover || searchFocused ? 0xFF292D35 : 0xFF202329);
+        ctx.fill(searchX, searchY, searchX + searchW, searchY + 27, searchHover || searchFocused ? 0xFFEAF3FC : 0xFFFFFFFF);
         ctx.drawText(textRenderer, "⌕", searchX + 9, searchY + 8, MUTED, false);
         ctx.drawText(textRenderer, search.isEmpty() ? "Szukaj modułów..." : search, searchX + 27, searchY + 9, search.isEmpty() ? MUTED : WHITE, false);
         ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 104, panelY + 43, MUTED, false);
 
-        ctx.drawText(textRenderer, "MENU GŁÓWNE", panelX + 18, panelY + 76, MUTED, true);
+        ctx.drawText(textRenderer, "NAWIGACJA", panelX + 18, panelY + 76, MUTED, true);
         for (int i = 0; i < NAV.length; i++) drawNav(ctx, i, mouseX, mouseY);
 
         ctx.fill(panelX + 14, panelY + panelH - 54, panelX + sidebarW - 14, panelY + panelH - 53, LINE);
@@ -116,7 +116,7 @@ public class AndosikScreen extends Screen {
         else drawModuleGrid(ctx, mouseX, mouseY);
 
         ctx.fill(panelX + sidebarW, panelY + panelH - 30, panelX + panelW, panelY + panelH - 29, LINE);
-        ctx.drawText(textRenderer, "ANDOSIK CLIENT  /  FABRIC", contentX, panelY + panelH - 19, MUTED, false);
+        ctx.drawText(textRenderer, "ANDOSIK CLIENT  /  BLUE EDITION", contentX, panelY + panelH - 19, MUTED, false);
         ctx.drawText(textRenderer, page + (selectedId.isEmpty() ? "" : "  /  USTAWIENIA"), panelX + panelW - 175, panelY + panelH - 19, RED, false);
     }
 
@@ -190,7 +190,7 @@ public class AndosikScreen extends Screen {
         if (page.equals("HUD")) {
             int bx = contentX + contentW - 116, by = contentY - 8;
             boolean hover = inside(mx, my, bx, by, 112, 25);
-            ctx.fill(bx, by, bx + 112, by + 25, hover ? 0xFF673036 : RED_DARK);
+            ctx.fill(bx, by, bx + 112, by + 25, hover ? 0xFF1976D2 : RED_DARK);
             ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", bx + 56, by + 8, WHITE);
         }
         List<Module> shown = visibleModules();
@@ -228,16 +228,16 @@ public class AndosikScreen extends Screen {
         boolean hover = inside(mx, my, x, y, w, h);
         boolean enabled = isEnabled(m.id());
         ctx.fill(x, y, x + w, y + h, hover ? CARD_HOVER : CARD);
-        ctx.fill(x, y, x + 2, y + h, m.ready() ? (enabled ? RED : LINE) : 0xFF55515A);
+        ctx.fill(x, y, x + 2, y + h, m.ready() ? (enabled ? RED : LINE) : 0xFFB8C6D6);
         ctx.drawText(textRenderer, m.name(), x + 12, y + 10, WHITE, true);
         ctx.drawText(textRenderer, trim(m.description(), w - 24), x + 12, y + 27, MUTED, false);
         String status = m.ready() ? (m.shortcut().isEmpty() ? (enabled ? "WŁĄCZONY" : "WYŁĄCZONY") : "KLAWISZ  " + m.shortcut()) : "W PLANACH";
-        int statusColor = m.ready() ? (enabled ? GREEN : MUTED) : 0xFFB18A65;
+        int statusColor = m.ready() ? (enabled ? GREEN : MUTED) : 0xFFB27A31;
         ctx.drawText(textRenderer, status, x + 12, y + 49, statusColor, true);
         if (m.ready() && m.shortcut().isEmpty()) {
             int sx = x + w - 48, sy = y + 42;
-            ctx.fill(sx, sy, sx + 36, sy + 17, enabled ? RED_DARK : 0xFF41444B);
-            ctx.fill(enabled ? sx + 21 : sx + 3, sy + 3, enabled ? sx + 33 : sx + 15, sy + 14, enabled ? RED : 0xFFB9BEC8);
+            ctx.fill(sx, sy, sx + 36, sy + 17, enabled ? RED_DARK : 0xFFDCE5EF);
+            ctx.fill(enabled ? sx + 21 : sx + 3, sy + 3, enabled ? sx + 33 : sx + 15, sy + 14, enabled ? RED : 0xFF8A9BB0);
         } else {
             ctx.drawText(textRenderer, m.ready() ? "USTAWIENIA  ›" : "WKRÓTCE", x + w - 91, y + 50, m.ready() ? RED : MUTED, false);
         }
@@ -253,7 +253,7 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, m.name(), x + 16, y + 44, WHITE, true);
         ctx.drawText(textRenderer, m.description(), x + 16, y + 65, MUTED, false);
         if (!m.ready()) {
-            ctx.drawText(textRenderer, "Ten moduł nie jest jeszcze zaimplementowany. Nie udajemy, że przełącznik już działa.", x + 16, y + 101, 0xFFE4B47A, false);
+            ctx.drawText(textRenderer, "Ten moduł nie jest jeszcze zaimplementowany. Nie udajemy, że przełącznik już działa.", x + 16, y + 101, 0xFFB27A31, false);
             ctx.drawText(textRenderer, "STATUS: W PLANACH", x + 16, y + 125, MUTED, true);
             return;
         }
