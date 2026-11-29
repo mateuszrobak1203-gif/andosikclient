@@ -76,7 +76,9 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, heading, contentX, contentY, TEXT, true);
         ctx.drawText(textRenderer, sub, contentX, contentY + 16, MUTED, false);
 
-        if (category.equals("HUD")) {
+        if (category.startsWith("CONFIG_")) {
+            drawModuleSettings(ctx, contentX, contentY);
+        } else if (category.equals("HUD")) {
             int bx = panelX + panelW - 132, by = contentY - 4;
             boolean hover = mouseX >= bx && mouseX <= bx + 112 && mouseY >= by && mouseY <= by + 25;
             ctx.fill(bx, by, bx + 112, by + 25, hover ? 0xFFB93636 : ACCENT_SOFT);
