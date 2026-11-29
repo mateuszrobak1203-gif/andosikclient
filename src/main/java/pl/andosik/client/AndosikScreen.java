@@ -13,16 +13,16 @@ import java.util.Locale;
  * Minecraft client launchers, while all artwork and implementation are original.
  */
 public class AndosikScreen extends Screen {
-    private static final int BG = 0xFFF7FAFE;
-    private static final int PANEL = 0xFFEDF3FA;
-    private static final int CARD = 0xFFFFFFFF;
-    private static final int CARD_HOVER = 0xFFEAF3FC;
-    private static final int LINE = 0xFFDCE6F1;
-    private static final int RED = 0xFF2588E8;
-    private static final int RED_DARK = 0xFFDCEEFF;
-    private static final int WHITE = 0xFF182B40;
-    private static final int MUTED = 0xFF718399;
-    private static final int GREEN = 0xFF25A879;
+    private static final int BG = 0xFF17191F;
+    private static final int PANEL = 0xFF111318;
+    private static final int CARD = 0xFF20232B;
+    private static final int CARD_HOVER = 0xFF2B303B;
+    private static final int LINE = 0xFF343945;
+    private static final int RED = 0xFF8B5CF6;
+    private static final int RED_DARK = 0xFF382A55;
+    private static final int WHITE = 0xFFF4F5F8;
+    private static final int MUTED = 0xFF9AA1AE;
+    private static final int GREEN = 0xFF43D18B;
 
     private record Module(String id, String name, String description, String category, String shortcut, boolean ready) {}
     private static final Module[] MODULES = {
@@ -72,11 +72,11 @@ public class AndosikScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         ctx.fill(0, 0, width, height, 0xE9000000);
-        panelW = Math.min(980, width - 24);
-        panelH = Math.min(590, height - 24);
+        panelW = Math.min(1120, width - 24);
+        panelH = Math.min(680, height - 24);
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
-        sidebarW = 174;
+        sidebarW = 190;
         contentX = panelX + sidebarW + 24;
         contentY = panelY + 82;
         contentW = panelW - sidebarW - 48;
@@ -89,11 +89,11 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, "ANDOSIK", panelX + 51, panelY + 18, WHITE, true);
         ctx.drawText(textRenderer, "CLIENT  •  BLUE EDITION", panelX + 51, panelY + 32, MUTED, false);
 
-        int searchW = Math.min(260, Math.max(150, contentW / 3));
+        int searchW = Math.min(300, Math.max(170, contentW / 3));
         int searchX = panelX + panelW - searchW - 22;
         int searchY = panelY + 17;
         boolean searchHover = inside(mouseX, mouseY, searchX, searchY, searchW, 27);
-        ctx.fill(searchX, searchY, searchX + searchW, searchY + 27, searchHover || searchFocused ? 0xFFEAF3FC : 0xFFFFFFFF);
+        ctx.fill(searchX, searchY, searchX + searchW, searchY + 27, searchHover || searchFocused ? CARD_HOVER : CARD);
         ctx.drawText(textRenderer, "⌕", searchX + 9, searchY + 8, MUTED, false);
         ctx.drawText(textRenderer, search.isEmpty() ? "Szukaj modułów..." : search, searchX + 27, searchY + 9, search.isEmpty() ? MUTED : WHITE, false);
         ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 104, panelY + 43, MUTED, false);
@@ -102,8 +102,8 @@ public class AndosikScreen extends Screen {
         for (int i = 0; i < NAV.length; i++) drawNav(ctx, i, mouseX, mouseY);
 
         ctx.fill(panelX + 14, panelY + panelH - 54, panelX + sidebarW - 14, panelY + panelH - 53, LINE);
-        ctx.fill(panelX + 18, panelY + panelH - 39, panelX + 27, panelY + panelH - 30, RED);
-        ctx.drawText(textRenderer, "A", panelX + 20, panelY + panelH - 39, WHITE, true);
+        ctx.fill(panelX + 18, panelY + panelH - 41, panelX + 30, panelY + panelH - 29, RED);
+        ctx.drawText(textRenderer, "A", panelX + 20, panelY + panelH - 40, WHITE, true);
         ctx.drawText(textRenderer, "Andosik Client", panelX + 35, panelY + panelH - 40, WHITE, true);
         ctx.drawText(textRenderer, "Wersja 0.2.0-dev", panelX + 35, panelY + panelH - 27, MUTED, false);
 
@@ -171,7 +171,7 @@ public class AndosikScreen extends Screen {
     }
 
     private void drawStat(DrawContext ctx, int x, int y, int w, int h, String title, String value, String icon) {
-        ctx.fill(x, y, x + w, y + h, CARD);
+        ctx.fill(x, y, x + w, y + h, CARD);\n        ctx.fill(x, y, x + w, y + 1, LINE);\n        ctx.fill(x, y + h - 1, x + w, y + h, LINE);
         ctx.fill(x, y, x + 3, y + h, RED);
         ctx.drawText(textRenderer, icon, x + 14, y + 15, RED, true);
         ctx.drawText(textRenderer, title, x + 34, y + 13, MUTED, true);
@@ -227,7 +227,7 @@ public class AndosikScreen extends Screen {
     private void drawModuleCard(DrawContext ctx, Module m, int x, int y, int w, int h, int mx, int my) {
         boolean hover = inside(mx, my, x, y, w, h);
         boolean enabled = isEnabled(m.id());
-        ctx.fill(x, y, x + w, y + h, hover ? CARD_HOVER : CARD);
+        ctx.fill(x, y, x + w, y + h, hover ? CARD_HOVER : CARD);\n        ctx.fill(x, y, x + w, y + 1, hover ? RED : LINE);\n        ctx.fill(x, y + h - 1, x + w, y + h, LINE);
         ctx.fill(x, y, x + 2, y + h, m.ready() ? (enabled ? RED : LINE) : 0xFFB8C6D6);
         ctx.drawText(textRenderer, m.name(), x + 12, y + 10, WHITE, true);
         ctx.drawText(textRenderer, trim(m.description(), w - 24), x + 12, y + 27, MUTED, false);
@@ -236,8 +236,8 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, status, x + 12, y + 49, statusColor, true);
         if (m.ready() && m.shortcut().isEmpty()) {
             int sx = x + w - 48, sy = y + 42;
-            ctx.fill(sx, sy, sx + 36, sy + 17, enabled ? RED_DARK : 0xFFDCE5EF);
-            ctx.fill(enabled ? sx + 21 : sx + 3, sy + 3, enabled ? sx + 33 : sx + 15, sy + 14, enabled ? RED : 0xFF8A9BB0);
+            ctx.fill(sx, sy, sx + 36, sy + 17, enabled ? RED_DARK : 0xFF3A404C);
+            ctx.fill(enabled ? sx + 21 : sx + 3, sy + 3, enabled ? sx + 33 : sx + 15, sy + 14, enabled ? RED : 0xFF818A99);
         } else {
             ctx.drawText(textRenderer, m.ready() ? "USTAWIENIA  ›" : "WKRÓTCE", x + w - 91, y + 50, m.ready() ? RED : MUTED, false);
         }
