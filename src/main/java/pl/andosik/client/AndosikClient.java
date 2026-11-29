@@ -38,24 +38,16 @@ public class AndosikClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
-                if (client.player != null && client.currentScreen == null) {
-                    client.setScreen(new AndosikScreen());
-                }
+                if (client.player != null && client.currentScreen == null) client.setScreen(new AndosikScreen());
             }
-            while (toggleSprintKey.wasPressed()) {
-                toggleSprintEnabled = !toggleSprintEnabled;
-            }
+            while (toggleSprintKey.wasPressed()) toggleSprintEnabled = !toggleSprintEnabled;
             if (client.player != null && client.currentScreen == null) {
-                if (toggleSprintEnabled) {
-                    client.player.setSprinting(client.player.forwardSpeed > 0.0F);
-                }
+                if (toggleSprintEnabled) client.player.setSprinting(client.player.forwardSpeed > 0.0F);
                 boolean zoomActive = zoomKey.isPressed();
                 if (zoomActive && !zoomWasActive) {
                     previousFov = client.options.getFov().getValue();
                     client.options.getFov().setValue(30);
-                } else if (!zoomActive && zoomWasActive) {
-                    client.options.getFov().setValue(previousFov);
-                }
+                } else if (!zoomActive && zoomWasActive) client.options.getFov().setValue(previousFov);
                 zoomWasActive = zoomActive;
                 boolean leftDown = GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
                 if (leftDown && !leftMouseWasDown) leftClicks.addLast(System.currentTimeMillis());
@@ -69,54 +61,67 @@ public class AndosikClient implements ClientModInitializer {
             while (!leftClicks.isEmpty() && leftClicks.peekFirst() < cutoff) leftClicks.removeFirst();
         });
 
-        HudRenderCallback.EVENT.register((DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            if (mc.player == null || mc.options.hudHidden) return;
+        HudRenderCallback.EVENT.register((DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> renderHud(context));
+    }
 
-            int x = 8;
-            int y = 8;
-            int white = 0xFFFFFFFF;
-            int blue = 0xFF75B9FF;
-            context.drawText(mc.textRenderer, Text.literal("ANDOSIK CLIENT"), x, y, blue, true);
-            y += 13;
+    private static void renderHud(DrawContext context) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.options.hudHidden) return;
+        int white = 0xFFFFFFFF;
+        int blue = 0xFF75B9FF;
+        int sw = mc.getWindow().getScaledWidth();
 
-            if (AndosikConfig.showFps) {
-                context.drawText(mc.textRenderer, Text.literal((AndosikConfig.fpsLabel ? "FPS: " : "") + mc.getCurrentFps()), x, y, white, true);
-                y += 12;
-            }
-            if (AndosikConfig.showCps) {
-                context.drawText(mc.textRenderer, Text.literal((AndosikConfig.cpsLabel ? "CPS: " : "") + leftClicks.size()), x, y, white, true);
-                y += 12;
-            }
-            if (AndosikConfig.showCoordinates) {
-                String coords = AndosikConfig.coordinateDecimals ? String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
-                        mc.player.getX(), mc.player.getY(), mc.player.getZ()) : String.format(java.util.Locale.ROOT, "XYZ: %d / %d / %d", (int) mc.player.getX(), (int) mc.player.getY(), (int) mc.player.getZ());
-                context.drawText(mc.textRenderer, Text.literal(coords), x, y, white, true);
-                y += 12;
-            }
-            if (AndosikConfig.showPing) {
-                var entry = mc.getNetworkHandler() == null ? null
-                        : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
-                if (entry != null) {
-                    context.drawText(mc.textRenderer, Text.literal("PING: " + entry.getLatency() + (AndosikConfig.pingUnit ? " ms" : "")), x, y, white, true);
-                    y += 12;
-                }
-            }
-            if (AndosikConfig.showClock) {
-                context.drawText(mc.textRenderer, Text.literal("TIME: " + LocalTime.now().format(DateTimeFormatter.ofPattern(AndosikConfig.clock24Hour ? "HH:mm" : "hh:mm a"))), x, y, white, true);
-            }
+        if (AndosikConfig.brandX >= 0 || AndosikConfig.brandY >= 0) {
+            drawText(context, mc, "ANDOSIK CLIENT", posX(AndosikConfig.brandX, 8), posY(AndosikConfig.brandY, 8), blue);
+        } else {
+            drawText(context, mc, "ANDOSIK CLIENT", 8, 8, blue);
+        }
 
-            if (AndosikConfig.showKeystrokes) {
-                int kx = AndosikConfig.keystrokesX < 0
-                        ? mc.getWindow().getScaledWidth() - 86 : AndosikConfig.keystrokesX;
-                int ky = AndosikConfig.keystrokesY;
-                drawKey(context, mc, "W", mc.options.forwardKey, kx + 20, ky);
-                drawKey(context, mc, "A", mc.options.leftKey, kx, ky + 18);
-                drawKey(context, mc, "S", mc.options.backKey, kx + 20, ky + 18);
-                drawKey(context, mc, "D", mc.options.rightKey, kx + 40, ky + 18);
-                if (AndosikConfig.keystrokesJump) drawKey(context, mc, "JUMP", mc.options.jumpKey, kx, ky + 36);
-            }
-        });
+        int defaultY = 21;
+        if (AndosikConfig.showFps) {
+            String s = (AndosikConfig.fpsLabel ? "FPS: " : "") + mc.getCurrentFps();
+            drawText(context, mc, s, posX(AndosikConfig.fpsX, 8), posY(AndosikConfig.fpsY, defaultY), white);
+            defaultY += 12;
+        }
+        if (AndosikConfig.showCps) {
+            String s = (AndosikConfig.cpsLabel ? "CPS: " : "") + leftClicks.size();
+            drawText(context, mc, s, posX(AndosikConfig.cpsX, 8), posY(AndosikConfig.cpsY, defaultY), white);
+            defaultY += 12;
+        }
+        if (AndosikConfig.showCoordinates) {
+            String s = AndosikConfig.coordinateDecimals
+                    ? String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ())
+                    : String.format(java.util.Locale.ROOT, "XYZ: %d / %d / %d", (int) mc.player.getX(), (int) mc.player.getY(), (int) mc.player.getZ());
+            drawText(context, mc, s, posX(AndosikConfig.coordinatesX, 8), posY(AndosikConfig.coordinatesY, defaultY), white);
+            defaultY += 12;
+        }
+        var entry = mc.getNetworkHandler() == null ? null : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
+        if (AndosikConfig.showPing && entry != null) {
+            String s = "PING: " + entry.getLatency() + (AndosikConfig.pingUnit ? " ms" : "");
+            drawText(context, mc, s, posX(AndosikConfig.pingX, 8), posY(AndosikConfig.pingY, defaultY), white);
+            defaultY += 12;
+        }
+        if (AndosikConfig.showClock) {
+            String s = "TIME: " + LocalTime.now().format(DateTimeFormatter.ofPattern(AndosikConfig.clock24Hour ? "HH:mm" : "hh:mm a"));
+            drawText(context, mc, s, posX(AndosikConfig.clockX, 8), posY(AndosikConfig.clockY, defaultY), white);
+        }
+
+        if (AndosikConfig.showKeystrokes) {
+            int kx = AndosikConfig.keystrokesX < 0 ? sw - 86 : AndosikConfig.keystrokesX;
+            int ky = AndosikConfig.keystrokesY;
+            drawKey(context, mc, "W", mc.options.forwardKey, kx + 20, ky);
+            drawKey(context, mc, "A", mc.options.leftKey, kx, ky + 18);
+            drawKey(context, mc, "S", mc.options.backKey, kx + 20, ky + 18);
+            drawKey(context, mc, "D", mc.options.rightKey, kx + 40, ky + 18);
+            if (AndosikConfig.keystrokesJump) drawKey(context, mc, "JUMP", mc.options.jumpKey, kx, ky + 36);
+        }
+    }
+
+    private static int posX(int saved, int fallback) { return saved < 0 ? fallback : saved; }
+    private static int posY(int saved, int fallback) { return saved < 0 ? fallback : saved; }
+
+    private static void drawText(DrawContext context, MinecraftClient mc, String text, int x, int y, int color) {
+        context.drawText(mc.textRenderer, Text.literal(text), x, y, color, true);
     }
 
     private static void drawKey(DrawContext context, MinecraftClient mc, String label, KeyBinding key, int x, int y) {
