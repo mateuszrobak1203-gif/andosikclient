@@ -157,7 +157,9 @@ public class AndosikScreen extends Screen {
     }
 
     private void drawStat(DrawContext ctx, int x, int y, int w, int h, String title, String value, String icon) {
-        ctx.fill(x, y, x + w, y + h, CARD);\n        ctx.fill(x, y, x + w, y + 1, LINE);\n        ctx.fill(x, y + h - 1, x + w, y + h, LINE);
+        ctx.fill(x, y, x + w, y + h, CARD);
+        ctx.fill(x, y, x + w, y + 1, LINE);
+        ctx.fill(x, y + h - 1, x + w, y + h, LINE);
         ctx.fill(x, y, x + 3, y + h, RED);
         ctx.drawText(textRenderer, icon, x + 14, y + 15, RED, true);
         ctx.drawText(textRenderer, title, x + 34, y + 13, MUTED, true);
