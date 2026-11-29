@@ -185,7 +185,7 @@ public class AndosikScreen extends Screen {
     private List<Module> visibleModules() {
         List<Module> result = new ArrayList<>();
         for (Module m : MODULES) {
-            if (!m.category().equals(page)) continue;
+            if (!page.equals("START") && !m.category().equals(page)) continue;
             if (!search.isEmpty() && !(m.name().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))
                     || m.description().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT)))) continue;
             result.add(m);
@@ -303,51 +303,33 @@ public class AndosikScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        int searchW = Math.min(260, Math.max(150, contentW / 3));
-        int searchX = panelX + panelW - searchW - 22, searchY = panelY + 17;
-        if (inside(mouseX, mouseY, searchX, searchY, searchW, 27)) { searchFocused = true; return true; }
-        searchFocused = false;
-
-        for (int i = 0; i < NAV.length; i++) {
-            int x = panelX + 12, y = panelY + 91 + i * 39;
-            if (inside(mouseX, mouseY, x, y, sidebarW - 24, 32)) {
-                page = NAV[i]; selectedId = ""; scroll = 0; return true;
-            }
-        }
-        if (!selectedId.isEmpty()) {
-            Module m = find(selectedId);
-            int x = contentX, y = contentY + 16, w = contentW;
-            if (mouseY >= y - 4 && mouseY <= y + 22 && mouseX >= x && mouseX <= x + 190) { selectedId = ""; return true; }
-            if (m != null && m.ready() && m.shortcut().isEmpty() && inside(mouseX, mouseY, x + w - 125, y + 104, 105, 28)) { toggle(m.id()); return true; }
-            if (m != null && hasOption(m.id()) && inside(mouseX, mouseY, x, y + 192, w, 38)) { toggleOption(m.id()); return true; }
+    public boolean mouseClicked(double mouseX,double mouseY,int button){
+        if(button!=0)return super.mouseClicked(mouseX,mouseY,button);
+        int top=panelY+112,fx=contentX;
+        int[] widths={64,64,64,78,64};
+        String[] pages={"START","RUCH","HUD","SPOŁECZNOŚĆ","WYGLĄD"};
+        for(int i=0;i<widths.length;i++){if(inside(mouseX,mouseY,fx,top,widths[i],30)){page=pages[i];selectedId="";scroll=0;return true;}fx+=widths[i]+8;}
+        int searchW=250,searchX=panelX+panelW-searchW-110;
+        if(inside(mouseX,mouseY,searchX,top,searchW,30)){searchFocused=true;return true;}
+        searchFocused=false;
+        if(inside(mouseX,mouseY,panelX+79,panelY+62,49,43)){page="START";selectedId="";return true;}
+        if(inside(mouseX,mouseY,panelX+140,panelY+62,49,43)){page="USTAWIENIA";selectedId="";return true;}
+        if(!selectedId.isEmpty()){
+            Module m=find(selectedId);int x=contentX,y=contentY+16,w=contentW;
+            if(mouseY>=y-4&&mouseY<=y+22&&mouseX>=x&&mouseX<=x+190){selectedId="";return true;}
+            if(m!=null&&m.ready()&&m.shortcut().isEmpty()&&inside(mouseX,mouseY,x+w-125,y+104,105,28)){toggle(m.id());return true;}
+            if(m!=null&&hasOption(m.id())&&inside(mouseX,mouseY,x,y+192,w,38)){toggleOption(m.id());return true;}
             return true;
         }
-        if (page.equals("START")) {
-            int y = contentY + 136, gap = 12, w = (contentW - gap) / 2;
-            if (inside(mouseX, mouseY, contentX, y, w, 56)) { page = "HUD"; scroll = 0; return true; }
-            if (inside(mouseX, mouseY, contentX + w + gap, y, w, 56)) { page = "RUCH"; scroll = 0; return true; }
-            if (inside(mouseX, mouseY, contentX, y + 68, w, 56)) { page = "WYGLĄD"; scroll = 0; return true; }
-            if (inside(mouseX, mouseY, contentX + w + gap, y + 68, w, 56)) { page = "NARZĘDZIA"; scroll = 0; return true; }
-        } else if (!page.equals("USTAWIENIA")) {
-            if (page.equals("HUD") && inside(mouseX, mouseY, contentX + contentW - 116, contentY - 8, 112, 25)) {
-                if (client != null) client.setScreen(new HudEditorScreen());
+        List<Module> shown=visibleModules();int columns=4,gap=10,cardW=(contentW-gap*3)/4,cardH=148,startY=contentY+4;
+        int visibleRows=Math.max(1,(panelY+panelH-34-startY)/(cardH+10));
+        for(int i=scroll*columns;i<shown.size()&&i<(scroll+visibleRows)*columns;i++){
+            int local=i-scroll*columns,x=contentX+(local%columns)*(cardW+gap),y=startY+(local/columns)*(cardH+10);
+            if(inside(mouseX,mouseY,x,y,cardW,cardH)){
+                Module m=shown.get(i);
+                if(m.ready()&&m.shortcut().isEmpty()&&mouseY>=y+cardH-42&&mouseX>=x+48)toggle(m.id());
+                else selectedId=m.id();
                 return true;
-            }
-            List<Module> shown = visibleModules();
-            int columns = contentW >= 560 ? 2 : 1, gap = 10, cardW = (contentW - gap * (columns - 1)) / columns, cardH = 70;
-            int startY = contentY + 29;
-            int visibleRows = Math.max(1, (panelY + panelH - 45 - startY) / (cardH + 9));
-            for (int i = scroll * columns; i < shown.size() && i < (scroll + visibleRows) * columns; i++) {
-                int local = i - scroll * columns;
-                int x = contentX + (local % columns) * (cardW + gap), y = startY + (local / columns) * (cardH + 9);
-                if (inside(mouseX, mouseY, x, y, cardW, cardH)) {
-                    Module m = shown.get(i);
-                    if (m.ready() && m.shortcut().isEmpty() && mouseX >= x + cardW - 55 && mouseY >= y + 40) toggle(m.id());
-                    else selectedId = m.id();
-                    return true;
-                }
             }
         }
         return true;
