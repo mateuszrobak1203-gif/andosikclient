@@ -2,66 +2,128 @@ package pl.andosik.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class AndosikScreen extends Screen {
+    private static final int BG = 0xFF101722;
+    private static final int PANEL = 0xFF182333;
+    private static final int PANEL_HOVER = 0xFF223249;
+    private static final int BLUE = 0xFF2388E8;
+    private static final int TEXT = 0xFFF2F6FC;
+    private static final int MUTED = 0xFF91A2B8;
+    private static final int GREEN = 0xFF39C98A;
+    private String category = "HUD";
+    private int panelX, panelY, panelW, panelH;
+
     public AndosikScreen() {
         super(Text.literal("Andosik Client"));
     }
 
     @Override
-    protected void init() {
-        int panelWidth = 310;
-        int panelHeight = 255;
-        int x = (width - panelWidth) / 2;
-        int y = (height - panelHeight) / 2;
-        int buttonX = x + 12;
-        int buttonWidth = panelWidth - 24;
-        int buttonY = y + 48;
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        renderBackground(ctx, mouseX, mouseY, delta);
+        panelW = Math.min(650, width - 32);
+        panelH = Math.min(390, height - 32);
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
 
-        addDrawableChild(toggleButton(buttonX, buttonY, buttonWidth, "FPS HUD", () -> AndosikConfig.showFps = !AndosikConfig.showFps));
-        addDrawableChild(toggleButton(buttonX, buttonY + 27, buttonWidth, "Coordinates HUD", () -> AndosikConfig.showCoordinates = !AndosikConfig.showCoordinates));
-        addDrawableChild(toggleButton(buttonX, buttonY + 54, buttonWidth, "CPS HUD", () -> AndosikConfig.showCps = !AndosikConfig.showCps));
-        addDrawableChild(toggleButton(buttonX, buttonY + 81, buttonWidth, "Ping HUD", () -> AndosikConfig.showPing = !AndosikConfig.showPing));
-        addDrawableChild(toggleButton(buttonX, buttonY + 108, buttonWidth, "Clock HUD", () -> AndosikConfig.showClock = !AndosikConfig.showClock));
-        addDrawableChild(toggleButton(buttonX, buttonY + 135, buttonWidth, "Keystrokes HUD", () -> AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes));
-        addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
-                .dimensions(buttonX, buttonY + 174, buttonWidth, 20).build());
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
+        ctx.fill(panelX, panelY, panelX + 3, panelY + panelH, BLUE);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 52, PANEL);
+        ctx.drawText(textRenderer, "A", panelX + 18, panelY + 13, BLUE, true);
+        ctx.drawText(textRenderer, "ANDOSIK CLIENT", panelX + 38, panelY + 12, TEXT, true);
+        ctx.drawText(textRenderer, "1.21.4  •  FABRIC", panelX + 38, panelY + 27, MUTED, false);
+        ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 88, panelY + 21, MUTED, false);
+
+        int sideX = panelX + 12;
+        int sideY = panelY + 68;
+        ctx.drawText(textRenderer, "MENU", sideX + 10, sideY - 13, MUTED, false);
+        drawNav(ctx, sideX, sideY, "HUD", "HUD", mouseX, mouseY);
+        drawNav(ctx, sideX, sideY + 38, "GENERAL", "OGÓLNE", mouseX, mouseY);
+        drawNav(ctx, sideX, sideY + 76, "ABOUT", "O KLIENCIE", mouseX, mouseY);
+
+        int contentX = panelX + 158;
+        int contentY = panelY + 70;
+        ctx.drawText(textRenderer, category.equals("HUD") ? "HUD & WIDGETS" :
+                category.equals("GENERAL") ? "USTAWIENIA" : "O ANDOSIK CLIENT", contentX, contentY, TEXT, true);
+        ctx.drawText(textRenderer, category.equals("HUD") ? "Włączaj i wyłączaj elementy wyświetlane podczas gry." :
+                category.equals("GENERAL") ? "Podstawowe ustawienia klienta." : "Niezależny klient Fabric dla Minecraft 1.21.4.",
+                contentX, contentY + 16, MUTED, false);
+
+        if (category.equals("HUD")) {
+            int cardY = contentY + 43;
+            drawModule(ctx, contentX, cardY, "FPS Counter", "Wyświetla aktualną liczbę klatek na sekundę.", AndosikConfig.showFps, mouseX, mouseY);
+            drawModule(ctx, contentX + 238, cardY, "CPS Counter", "Liczy kliknięcia lewym przyciskiem.", AndosikConfig.showCps, mouseX, mouseY);
+            drawModule(ctx, contentX, cardY + 76, "Coordinates", "Pokazuje pozycję X, Y i Z.", AndosikConfig.showCoordinates, mouseX, mouseY);
+            drawModule(ctx, contentX + 238, cardY + 76, "Ping", "Pokazuje opóźnienie połączenia.", AndosikConfig.showPing, mouseX, mouseY);
+            drawModule(ctx, contentX, cardY + 152, "Clock", "Wyświetla lokalną godzinę.", AndosikConfig.showClock, mouseX, mouseY);
+            drawModule(ctx, contentX + 238, cardY + 152, "Keystrokes", "Pokazuje klawisze WASD i skoku.", AndosikConfig.showKeystrokes, mouseX, mouseY);
+        } else if (category.equals("GENERAL")) {
+            ctx.fill(contentX, contentY + 45, panelX + panelW - 18, contentY + 108, PANEL);
+            ctx.drawText(textRenderer, "Otwieranie menu", contentX + 12, contentY + 58, TEXT, true);
+            ctx.drawText(textRenderer, "Zmień klawisz w Opcje → Sterowanie → Andosik Client.", contentX + 12, contentY + 77, MUTED, false);
+            ctx.drawText(textRenderer, "Domyślny klawisz: P", contentX + 12, contentY + 93, BLUE, false);
+            ctx.drawText(textRenderer, "Ustawienia HUD zapisują się automatycznie.", contentX, contentY + 125, MUTED, false);
+        } else {
+            ctx.fill(contentX, contentY + 45, panelX + panelW - 18, contentY + 130, PANEL);
+            ctx.drawText(textRenderer, "ANDOSIK CLIENT", contentX + 12, contentY + 58, TEXT, true);
+            ctx.drawText(textRenderer, "Wersja 0.1.0-alpha", contentX + 12, contentY + 78, MUTED, false);
+            ctx.drawText(textRenderer, "Projekt rozwijany na Fabric 1.21.4.", contentX + 12, contentY + 96, MUTED, false);
+            ctx.drawText(textRenderer, "Moduły są dodawane po implementacji i testach.", contentX + 12, contentY + 113, MUTED, false);
+        }
+
+        ctx.fill(panelX + 12, panelY + panelH - 29, panelX + panelW - 12, panelY + panelH - 28, 0xFF29384B);
+        ctx.drawText(textRenderer, "ANDOSIK  •  CLIENT", panelX + 18, panelY + panelH - 19, MUTED, false);
+        ctx.drawText(textRenderer, "BLUE  /  WHITE", panelX + panelW - 92, panelY + panelH - 19, BLUE, false);
+        super.render(ctx, mouseX, mouseY, delta);
     }
 
-    private ButtonWidget toggleButton(int x, int y, int width, String name, Runnable toggle) {
-        return ButtonWidget.builder(toggleLabel(name), button -> {
-            toggle.run();
-            AndosikConfig.save();
-            if (client != null) client.setScreen(new AndosikScreen());
-        }).dimensions(x, y, width, 20).build();
+    private void drawNav(DrawContext ctx, int x, int y, String id, String label, int mx, int my) {
+        boolean selected = category.equals(id);
+        boolean hover = mx >= x && mx <= x + 130 && my >= y && my <= y + 29;
+        if (selected) ctx.fill(x, y, x + 130, y + 29, 0xFF203D5D);
+        else if (hover) ctx.fill(x, y, x + 130, y + 29, PANEL_HOVER);
+        if (selected) ctx.fill(x, y + 4, x + 3, y + 25, BLUE);
+        ctx.drawText(textRenderer, label, x + 12, y + 10, selected ? TEXT : MUTED, true);
     }
 
-    private Text toggleLabel(String name) {
-        boolean enabled = switch (name) {
-            case "FPS HUD" -> AndosikConfig.showFps;
-            case "Coordinates HUD" -> AndosikConfig.showCoordinates;
-            case "CPS HUD" -> AndosikConfig.showCps;
-            case "Ping HUD" -> AndosikConfig.showPing;
-            case "Clock HUD" -> AndosikConfig.showClock;
-            case "Keystrokes HUD" -> AndosikConfig.showKeystrokes;
-            default -> false;
-        };
-        return Text.literal(name + ": " + (enabled ? "ON" : "OFF"));
+    private void drawModule(DrawContext ctx, int x, int y, String title, String description, boolean enabled, int mx, int my) {
+        int w = 222, h = 65;
+        boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
+        ctx.fill(x, y, x + w, y + h, hover ? PANEL_HOVER : PANEL);
+        ctx.drawText(textRenderer, title, x + 10, y + 10, TEXT, true);
+        ctx.drawText(textRenderer, description, x + 10, y + 27, MUTED, false);
+        int sx = x + w - 42, sy = y + 43;
+        ctx.fill(sx, sy, sx + 31, sy + 13, enabled ? 0xFF176D50 : 0xFF465365);
+        ctx.fill(enabled ? sx + 18 : sx + 2, sy + 2, enabled ? sx + 29 : sx + 13, sy + 11, enabled ? GREEN : 0xFFB7C2D0);
+        ctx.drawText(textRenderer, enabled ? "ON" : "OFF", x + w - 76, y + 44, enabled ? GREEN : MUTED, false);
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
-        int w = 310;
-        int h = 255;
-        int x = (width - w) / 2;
-        int y = (height - h) / 2;
-        ctx.fill(x, y, x + w, y + h, 0xE5101725);
-        ctx.fill(x, y, x + w, y + 32, 0xFF1677D2);
-        ctx.drawText(textRenderer, "ANDOSIK CLIENT", x + 12, y + 11, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "HUD SETTINGS", x + 12, y + 38, 0xFF75B9FF, true);
-        super.render(ctx, mouseX, mouseY, delta);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        int sx = panelX + 12, sy = panelY + 68;
+        if (mouseX >= sx && mouseX <= sx + 130) {
+            if (mouseY >= sy && mouseY <= sy + 29) category = "HUD";
+            else if (mouseY >= sy + 38 && mouseY <= sy + 67) category = "GENERAL";
+            else if (mouseY >= sy + 76 && mouseY <= sy + 105) category = "ABOUT";
+        }
+        if (category.equals("HUD")) {
+            int x = panelX + 158, y = panelY + 70 + 43;
+            if (hit(mouseX, mouseY, x, y)) AndosikConfig.showFps = !AndosikConfig.showFps;
+            else if (hit(mouseX, mouseY, x + 238, y)) AndosikConfig.showCps = !AndosikConfig.showCps;
+            else if (hit(mouseX, mouseY, x, y + 76)) AndosikConfig.showCoordinates = !AndosikConfig.showCoordinates;
+            else if (hit(mouseX, mouseY, x + 238, y + 76)) AndosikConfig.showPing = !AndosikConfig.showPing;
+            else if (hit(mouseX, mouseY, x, y + 152)) AndosikConfig.showClock = !AndosikConfig.showClock;
+            else if (hit(mouseX, mouseY, x + 238, y + 152)) AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes;
+            else return super.mouseClicked(mouseX, mouseY, button);
+            AndosikConfig.save();
+            return true;
+        }
+        return true;
+    }
+
+    private boolean hit(double mx, double my, int x, int y) {
+        return mx >= x && mx <= x + 222 && my >= y && my <= y + 65;
     }
 }
