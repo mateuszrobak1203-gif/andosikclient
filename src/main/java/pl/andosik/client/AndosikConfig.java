@@ -14,6 +14,7 @@ public final class AndosikConfig {
 
     public static boolean showFps = true;
     public static boolean showCoordinates = true;
+    public static boolean showCps = true;
     public static boolean showPing = true;
     public static boolean showClock = false;
     public static boolean showKeystrokes = true;
@@ -30,6 +31,7 @@ public final class AndosikConfig {
         }
         showFps = Boolean.parseBoolean(p.getProperty("hud.fps", "true"));
         showCoordinates = Boolean.parseBoolean(p.getProperty("hud.coordinates", "true"));
+        showCps = Boolean.parseBoolean(p.getProperty("hud.cps", "true"));
         showPing = Boolean.parseBoolean(p.getProperty("hud.ping", "true"));
         showClock = Boolean.parseBoolean(p.getProperty("hud.clock", "false"));
         showKeystrokes = Boolean.parseBoolean(p.getProperty("hud.keystrokes", "true"));
@@ -39,6 +41,7 @@ public final class AndosikConfig {
         Properties p = new Properties();
         p.setProperty("hud.fps", Boolean.toString(showFps));
         p.setProperty("hud.coordinates", Boolean.toString(showCoordinates));
+        p.setProperty("hud.cps", Boolean.toString(showCps));
         p.setProperty("hud.ping", Boolean.toString(showPing));
         p.setProperty("hud.clock", Boolean.toString(showClock));
         p.setProperty("hud.keystrokes", Boolean.toString(showKeystrokes));
