@@ -52,6 +52,14 @@ public class AndosikScreen extends Screen {
                 category.equals("GENERAL") ? "Podstawowe ustawienia klienta." : "Niezależny klient Fabric dla Minecraft 1.21.4.",
                 contentX, contentY + 16, MUTED, false);
 
+        if (category.equals("HUD")) {
+            int bx = panelX + panelW - 132;
+            int by = contentY - 5;
+            boolean hover = mouseX >= bx && mouseX <= bx + 112 && mouseY >= by && mouseY <= by + 24;
+            ctx.fill(bx, by, bx + 112, by + 24, hover ? 0xFF2B79BD : 0xFF203D5D);
+            ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", bx + 56, by + 8, TEXT);
+        }
+
         if (category.startsWith("CONFIG_")) {
             drawModuleSettings(ctx, contentX, contentY, mouseX, mouseY);
         } else if (category.equals("HUD")) {
@@ -103,10 +111,10 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, title, x + 10, y + 10, TEXT, true);
         ctx.drawText(textRenderer, description, x + 10, y + 27, MUTED, false);
         ctx.drawText(textRenderer, "USTAWIENIA  ->", x + 10, y + 47, BLUE, false);
-        int sx = x + w - 42, sy = y + 43;
-        ctx.fill(sx, sy, sx + 31, sy + 13, enabled ? 0xFF176D50 : 0xFF465365);
-        ctx.fill(enabled ? sx + 18 : sx + 2, sy + 2, enabled ? sx + 29 : sx + 13, sy + 11, enabled ? GREEN : 0xFFB7C2D0);
-        ctx.drawText(textRenderer, enabled ? "ON" : "OFF", x + w - 76, y + 44, enabled ? GREEN : MUTED, false);
+        int sx = x + w - 52, sy = y + 42;
+        ctx.fill(sx, sy, sx + 42, sy + 18, enabled ? 0xFF176D50 : 0xFF465365);
+        ctx.fill(enabled ? sx + 25 : sx + 3, sy + 3, enabled ? sx + 39 : sx + 17, sy + 15, enabled ? GREEN : 0xFFB7C2D0);
+        ctx.drawText(textRenderer, enabled ? "ON" : "OFF", x + w - 88, y + 46, enabled ? GREEN : MUTED, true);
     }
 
     private void drawModuleSettings(DrawContext ctx, int x, int y, int mx, int my) {
@@ -167,6 +175,12 @@ public class AndosikScreen extends Screen {
             return true;
         }
         if (category.equals("HUD")) {
+            int bx = panelX + panelW - 132;
+            int by = panelY + 70 - 5;
+            if (mouseX >= bx && mouseX <= bx + 112 && mouseY >= by && mouseY <= by + 24) {
+                if (client != null) client.setScreen(new HudEditorScreen());
+                return true;
+            }
             int x = panelX + 158, y = panelY + 70 + 43;
             String[] ids = {"FPS","CPS","COORDINATES","PING","CLOCK","KEYSTROKES"};
             int[] xs = {x,x+238,x,x+238,x,x+238};
