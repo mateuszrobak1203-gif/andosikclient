@@ -33,10 +33,10 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0xE6050A12);
+        ctx.fill(0, 0, width, height, 0xE6171719);
         ctx.drawCenteredTextWithShadow(textRenderer, "ANDOSIK  •  HUD EDITOR", width / 2, 18, 0xFFFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, "PRZECIĄGAJ KAŻDY ELEMENT OSOBNO — POZYCJE ZAPISUJĄ SIĘ AUTOMATYCZNIE", width / 2, 36, 0xFFFF7777);
-        for (int x = 0; x < width; x += 20) ctx.fill(x, 60, x + 1, height - 34, 0x183E3030);
+        ctx.drawCenteredTextWithShadow(textRenderer, "PRZECIĄGAJ KAŻDY ELEMENT OSOBNO — POZYCJE ZAPISUJĄ SIĘ AUTOMATYCZNIE", width / 2, 36, 0xFFE34242);
+        for (int x = 0; x < width; x += 20) ctx.fill(x, 60, x + 1, height - 34, 0x1838383C);
         for (int y = 60; y < height - 34; y += 20) ctx.fill(0, y, width, y + 1, 0x183E3030);
 
         for (int i = 0; i < IDS.length; i++) {
@@ -53,7 +53,7 @@ public class HudEditorScreen extends Screen {
         int w = Math.max(58, textRenderer.getWidth(label) + 12);
         int h = 20;
         boolean active = i == selected;
-        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + h, active ? 0xFF793333 : 0xE0222225);
+        ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + h, active ? 0xFF633033 : 0xE6222225);
         ctx.fill(xs[i], ys[i], xs[i] + w, ys[i] + 2, 0xFFE34242);
         ctx.drawTextWithShadow(textRenderer, label, xs[i] + 6, ys[i] + 6, i == 0 ? 0xFFFF7777 : 0xFFFFFFFF);
     }
