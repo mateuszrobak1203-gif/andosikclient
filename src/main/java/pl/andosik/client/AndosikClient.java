@@ -13,16 +13,24 @@ import org.lwjgl.glfw.GLFW;
 
 public class AndosikClient implements ClientModInitializer {
     private static KeyBinding openMenu;
-    private static boolean menuOpen = false;
-    @Override public void onInitializeClient() {
-        openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.andosikclient.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_P, "category.andosikclient"));
+
+    @Override
+    public void onInitializeClient() {
+        openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.andosikclient.open",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_P,
+                "category.andosikclient"
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
-                if (client.player != null && client.currentScreen == null && isShiftDown()) {
+                if (client.player != null && client.currentScreen == null) {
                     client.setScreen(new AndosikScreen());
                 }
             }
         });
+
         HudRenderCallback.EVENT.register((DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden) return;
@@ -32,5 +40,4 @@ public class AndosikClient implements ClientModInitializer {
             context.drawText(mc.textRenderer, Text.literal("CPS: --"), x, y + 24, 0xFFFFFFFF, true);
         });
     }
-    private boolean isShiftDown() { return GLFW.glfwGetKey(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS; }
 }
