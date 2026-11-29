@@ -18,6 +18,11 @@ import java.time.format.DateTimeFormatter;
 
 public class AndosikClient implements ClientModInitializer {
     private static KeyBinding openMenu;
+    private static KeyBinding zoomKey;
+    private static KeyBinding toggleSprintKey;
+    private static boolean toggleSprintEnabled;
+    private static boolean zoomWasActive;
+    private static int previousFov = 70;
     private static final Deque<Long> leftClicks = new ArrayDeque<>();
     private static boolean leftMouseWasDown;
 
@@ -25,11 +30,11 @@ public class AndosikClient implements ClientModInitializer {
     public void onInitializeClient() {
         AndosikConfig.load();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.andosikclient.open",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_P,
-                "category.andosikclient"
-        ));
+                "key.andosikclient.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_P, "category.andosikclient"));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.andosikclient.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.andosikclient"));
+        toggleSprintKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.andosikclient.togglesprint", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.andosikclient"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -37,11 +42,27 @@ public class AndosikClient implements ClientModInitializer {
                     client.setScreen(new AndosikScreen());
                 }
             }
+            while (toggleSprintKey.wasPressed()) {
+                toggleSprintEnabled = !toggleSprintEnabled;
+            }
             if (client.player != null && client.currentScreen == null) {
+                if (toggleSprintEnabled) {
+                    client.player.setSprinting(client.player.forwardSpeed > 0.0F);
+                }
+                boolean zoomActive = zoomKey.isPressed();
+                if (zoomActive && !zoomWasActive) {
+                    previousFov = client.options.getFov().getValue();
+                    client.options.getFov().setValue(30);
+                } else if (!zoomActive && zoomWasActive) {
+                    client.options.getFov().setValue(previousFov);
+                }
+                zoomWasActive = zoomActive;
                 boolean leftDown = GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
                 if (leftDown && !leftMouseWasDown) leftClicks.addLast(System.currentTimeMillis());
                 leftMouseWasDown = leftDown;
             } else {
+                if (zoomWasActive) client.options.getFov().setValue(previousFov);
+                zoomWasActive = false;
                 leftMouseWasDown = false;
             }
             long cutoff = System.currentTimeMillis() - 1000L;
