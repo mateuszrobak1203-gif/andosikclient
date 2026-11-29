@@ -81,16 +81,16 @@ public class AndosikClient implements ClientModInitializer {
             y += 13;
 
             if (AndosikConfig.showFps) {
-                context.drawText(mc.textRenderer, Text.literal("FPS: " + mc.getCurrentFps()), x, y, white, true);
+                context.drawText(mc.textRenderer, Text.literal((AndosikConfig.fpsLabel ? "FPS: " : "") + mc.getCurrentFps()), x, y, white, true);
                 y += 12;
             }
             if (AndosikConfig.showCps) {
-                context.drawText(mc.textRenderer, Text.literal("CPS: " + leftClicks.size()), x, y, white, true);
+                context.drawText(mc.textRenderer, Text.literal((AndosikConfig.cpsLabel ? "CPS: " : "") + leftClicks.size()), x, y, white, true);
                 y += 12;
             }
             if (AndosikConfig.showCoordinates) {
-                String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
-                        mc.player.getX(), mc.player.getY(), mc.player.getZ());
+                String coords = AndosikConfig.coordinateDecimals ? String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f",
+                        mc.player.getX(), mc.player.getY(), mc.player.getZ()) : String.format(java.util.Locale.ROOT, "XYZ: %d / %d / %d", (int) mc.player.getX(), (int) mc.player.getY(), (int) mc.player.getZ());
                 context.drawText(mc.textRenderer, Text.literal(coords), x, y, white, true);
                 y += 12;
             }
@@ -98,12 +98,12 @@ public class AndosikClient implements ClientModInitializer {
                 var entry = mc.getNetworkHandler() == null ? null
                         : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
                 if (entry != null) {
-                    context.drawText(mc.textRenderer, Text.literal("PING: " + entry.getLatency() + " ms"), x, y, white, true);
+                    context.drawText(mc.textRenderer, Text.literal("PING: " + entry.getLatency() + (AndosikConfig.pingUnit ? " ms" : "")), x, y, white, true);
                     y += 12;
                 }
             }
             if (AndosikConfig.showClock) {
-                context.drawText(mc.textRenderer, Text.literal("TIME: " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))), x, y, white, true);
+                context.drawText(mc.textRenderer, Text.literal("TIME: " + LocalTime.now().format(DateTimeFormatter.ofPattern(AndosikConfig.clock24Hour ? "HH:mm" : "hh:mm a"))), x, y, white, true);
             }
 
             if (AndosikConfig.showKeystrokes) {
@@ -113,7 +113,7 @@ public class AndosikClient implements ClientModInitializer {
                 drawKey(context, mc, "A", mc.options.leftKey, kx, ky + 18);
                 drawKey(context, mc, "S", mc.options.backKey, kx + 20, ky + 18);
                 drawKey(context, mc, "D", mc.options.rightKey, kx + 40, ky + 18);
-                drawKey(context, mc, "JUMP", mc.options.jumpKey, kx, ky + 36);
+                if (AndosikConfig.keystrokesJump) drawKey(context, mc, "JUMP", mc.options.jumpKey, kx, ky + 36);
             }
         });
     }
