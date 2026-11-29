@@ -3,7 +3,7 @@
   "id": "andosikclient",
   "version": "0.1.0-alpha",
   "name": "Andosik Client",
-  "description": "A blue-white Minecraft client-side utility and HUD mod.",
+  "description": "A dark charcoal and red Minecraft client-side utility and HUD mod with an original crowned A brand.",
   "authors": ["Andosik"],
   "environment": "client",
   "entrypoints": { "client": ["pl.andosik.client.AndosikClient"] },
