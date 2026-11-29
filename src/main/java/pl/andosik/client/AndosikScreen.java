@@ -4,272 +4,402 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
-/** Andosik's original dark client interface with a compact module browser. */
+/**
+ * Original Andosik module browser. The layout takes inspiration from modern
+ * Minecraft client launchers, while all artwork and implementation are original.
+ */
 public class AndosikScreen extends Screen {
-    private static final int BG = 0xFF171719;
-    private static final int PANEL = 0xFF222225;
-    private static final int CARD = 0xFF252528;
-    private static final int HOVER = 0xFF303035;
-    private static final int ACCENT = 0xFFE34242;
-    private static final int ACCENT_SOFT = 0xFF432729;
-    private static final int TEXT = 0xFFF5F5F6;
-    private static final int MUTED = 0xFF9A9A9F;
-    private static final int GREEN = 0xFFE35A5A;
+    private static final int BG = 0xFF101114;
+    private static final int PANEL = 0xFF181A1F;
+    private static final int CARD = 0xFF202329;
+    private static final int CARD_HOVER = 0xFF292D35;
+    private static final int LINE = 0xFF30343D;
+    private static final int RED = 0xFFE0444B;
+    private static final int RED_DARK = 0xFF492327;
+    private static final int WHITE = 0xFFF4F5F7;
+    private static final int MUTED = 0xFF9298A3;
+    private static final int GREEN = 0xFF58C58A;
 
-    private String category = "HUD";
+    private record Module(String id, String name, String description, String category, String shortcut, boolean ready) {}
+    private static final Module[] MODULES = {
+        new Module("fps","FPS Counter","Pokazuje aktualną liczbę klatek na sekundę.","HUD","",true),
+        new Module("cps","CPS Counter","Zlicza kliknięcia lewym przyciskiem myszy.","HUD","",true),
+        new Module("coordinates","Coordinates","Wyświetla pozycję X, Y i Z gracza.","HUD","",true),
+        new Module("ping","Ping","Pokazuje opóźnienie połączenia z serwerem.","HUD","",true),
+        new Module("clock","Clock","Zegar z formatem 12 lub 24 godziny.","HUD","",true),
+        new Module("keystrokes","Keystrokes","Wizualizacja WASD i klawisza skoku.","HUD","",true),
+        new Module("armor","Armor Status","Pokazuje założone elementy zbroi i ich wytrzymałość.","HUD","",true),
+        new Module("direction","Direction","Pokazuje kierunek patrzenia gracza.","HUD","",true),
+        new Module("speed","Speedometer","Pokazuje aktualną prędkość poruszania się.","HUD","",true),
+        new Module("durability","Durability","Wyświetla wytrzymałość trzymanego przedmiotu.","HUD","",true),
+        new Module("itemcount","Item Counter","Pokazuje liczbę przedmiotów w ręce.","HUD","",true),
+        new Module("crosshair","Custom Crosshair","Prosty, własny celownik ekranowy.","HUD","",true),
+        new Module("brand","Andosik Brand","Napis Andosik Client na ekranie.","HUD","",true),
+        new Module("zoom","Zoom","Przybliżenie obrazu podczas przytrzymania klawisza.","RUCH","C",true),
+        new Module("togglesprint","Toggle Sprint","Przełączany sprint bez trzymania klawisza.","RUCH","G",true),
+        new Module("perspective","Perspective","Szybkie przełączanie perspektywy kamery.","RUCH","",false),
+        new Module("freelook","Freelook","Swobodne obracanie kamerą bez zmiany kierunku ruchu.","RUCH","",false),
+        new Module("motionblur","Motion Blur","Efekt rozmycia ruchu kamery.","WYGLĄD","",false),
+        new Module("fullbright","Fullbright","Rozjaśnienie ciemnych miejsc.","WYGLĄD","",false),
+        new Module("timechanger","Time Changer","Lokalna zmiana pory dnia.","WYGLĄD","",false),
+        new Module("clearwater","Clear Water","Lepsza widoczność pod wodą.","WYGLĄD","",false),
+        new Module("waypoints","Waypoints","Zapisywanie i oznaczanie punktów na mapie.","NARZĘDZIA","",false),
+        new Module("itemphysics","Item Physics","Zmiana wyglądu leżących przedmiotów.","WYGLĄD","",false),
+        new Module("status","Status Effects","Czytelny panel aktywnych efektów mikstur.","HUD","",false),
+        new Module("biome","Biome","Wyświetla nazwę aktualnego biomu.","HUD","",false),
+        new Module("tab","Custom TAB","Konfiguracja wyglądu listy graczy.","HUD","",false),
+        new Module("scoreboard","Scoreboard","Dodatkowe ustawienia tablicy wyników.","HUD","",false),
+        new Module("chat","Chat","Ustawienia wyglądu i przezroczystości czatu.","NARZĘDZIA","",false),
+        new Module("profiles","Profiles","Zapisywanie i wczytywanie konfiguracji klienta.","NARZĘDZIA","",false),
+        new Module("modmanager","Mod Manager","Zarządzanie dodatkowymi modami Fabric.","NARZĘDZIA","",false),
+        new Module("voice","Voice Chat","Komunikacja głosowa wymagająca usługi serwerowej.","SPOŁECZNOŚĆ","",false),
+        new Module("friends","Friends","Lista znajomych i status online.","SPOŁECZNOŚĆ","",false)
+    };
+    private static final String[] NAV = {"START","HUD","RUCH","WYGLĄD","NARZĘDZIA","SPOŁECZNOŚĆ","USTAWIENIA"};
+    private String page = "START";
     private String search = "";
-    private int panelX, panelY, panelW, panelH;
-    private int searchX, searchY, searchW;
+    private String selectedId = "";
+    private int panelX, panelY, panelW, panelH, sidebarW, contentX, contentY, contentW;
+    private int scroll;
+    private boolean searchFocused;
 
     public AndosikScreen() { super(Text.literal("Andosik Client")); }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0xD9000000);
-        panelW = Math.min(720, width - 28);
-        panelH = Math.min(430, height - 28);
+        ctx.fill(0, 0, width, height, 0xE9000000);
+        panelW = Math.min(980, width - 24);
+        panelH = Math.min(590, height - 24);
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
+        sidebarW = 174;
+        contentX = panelX + sidebarW + 24;
+        contentY = panelY + 82;
+        contentW = panelW - sidebarW - 48;
 
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
-        ctx.fill(panelX, panelY, panelX + panelW, panelY + 58, PANEL);
-        ctx.fill(panelX, panelY, panelX + 3, panelY + panelH, ACCENT);
-        drawBrand(ctx);
-        ctx.drawText(textRenderer, "ANDOSIK CLIENT", panelX + 48, panelY + 17, TEXT, true);
-        ctx.drawText(textRenderer, "FABRIC  •  1.21.4", panelX + 48, panelY + 33, MUTED, false);
+        ctx.fill(panelX, panelY, panelX + sidebarW, panelY + panelH, PANEL);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 3, RED);
+        ctx.fill(panelX + sidebarW, panelY + 58, panelX + panelW, panelY + 59, LINE);
+        drawLogo(ctx, panelX + 18, panelY + 16);
+        ctx.drawText(textRenderer, "ANDOSIK", panelX + 51, panelY + 18, WHITE, true);
+        ctx.drawText(textRenderer, "CLIENT  •  1.21.4", panelX + 51, panelY + 32, MUTED, false);
 
-        searchW = 164;
-        searchX = panelX + panelW - searchW - 20;
-        searchY = panelY + 17;
-        boolean searchHover = mouseX >= searchX && mouseX <= searchX + searchW && mouseY >= searchY && mouseY <= searchY + 25;
-        ctx.fill(searchX, searchY, searchX + searchW, searchY + 25, searchHover ? HOVER : 0xFF19191C);
-        ctx.drawText(textRenderer, "⌕", searchX + 9, searchY + 7, MUTED, false);
-        ctx.drawText(textRenderer, search.isEmpty() ? "Szukaj modułów..." : search, searchX + 25, searchY + 8, search.isEmpty() ? MUTED : TEXT, false);
-        ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 91, panelY + 45, MUTED, false);
+        int searchW = Math.min(260, Math.max(150, contentW / 3));
+        int searchX = panelX + panelW - searchW - 22;
+        int searchY = panelY + 17;
+        boolean searchHover = inside(mouseX, mouseY, searchX, searchY, searchW, 27);
+        ctx.fill(searchX, searchY, searchX + searchW, searchY + 27, searchHover || searchFocused ? 0xFF292D35 : 0xFF202329);
+        ctx.drawText(textRenderer, "⌕", searchX + 9, searchY + 8, MUTED, false);
+        ctx.drawText(textRenderer, search.isEmpty() ? "Szukaj modułów..." : search, searchX + 27, searchY + 9, search.isEmpty() ? MUTED : WHITE, false);
+        ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 104, panelY + 43, MUTED, false);
 
-        int sideX = panelX + 13;
-        int sideY = panelY + 80;
-        ctx.drawText(textRenderer, "NAWIGACJA", sideX + 9, sideY - 15, MUTED, false);
-        drawNav(ctx, sideX, sideY, "HUD", "HUD", mouseX, mouseY);
-        drawNav(ctx, sideX, sideY + 39, "MOVEMENT", "RUCH", mouseX, mouseY);
-        drawNav(ctx, sideX, sideY + 78, "GENERAL", "OGÓLNE", mouseX, mouseY);
-        drawNav(ctx, sideX, sideY + 117, "ABOUT", "O KLIENCIE", mouseX, mouseY);
+        ctx.drawText(textRenderer, "MENU GŁÓWNE", panelX + 18, panelY + 76, MUTED, true);
+        for (int i = 0; i < NAV.length; i++) drawNav(ctx, i, mouseX, mouseY);
 
-        int dividerX = panelX + 151;
-        ctx.fill(dividerX, panelY + 70, dividerX + 1, panelY + panelH - 43, 0xFF333337);
-        int contentX = panelX + 171;
-        int contentY = panelY + 81;
+        ctx.fill(panelX + 14, panelY + panelH - 54, panelX + sidebarW - 14, panelY + panelH - 53, LINE);
+        ctx.fill(panelX + 18, panelY + panelH - 39, panelX + 27, panelY + panelH - 30, RED);
+        ctx.drawText(textRenderer, "A", panelX + 20, panelY + panelH - 39, WHITE, true);
+        ctx.drawText(textRenderer, "Andosik Client", panelX + 35, panelY + panelH - 40, WHITE, true);
+        ctx.drawText(textRenderer, "Wersja 0.2.0-dev", panelX + 35, panelY + panelH - 27, MUTED, false);
 
-        String heading = switch (category) {
-            case "HUD" -> "HUD & WIDGETS";
-            case "MOVEMENT" -> "RUCH";
-            case "GENERAL" -> "USTAWIENIA";
-            default -> "O ANDOSIK CLIENT";
+        ctx.drawText(textRenderer, page.equals("START") ? "WITAJ W ANDOSIK CLIENT" : page, contentX, panelY + 76, WHITE, true);
+        ctx.drawText(textRenderer, pageSubtitle(), contentX, panelY + 94, MUTED, false);
+
+        if (!selectedId.isEmpty()) drawDetails(ctx, mouseX, mouseY);
+        else if (page.equals("START")) drawDashboard(ctx, mouseX, mouseY);
+        else if (page.equals("USTAWIENIA")) drawSettings(ctx);
+        else drawModuleGrid(ctx, mouseX, mouseY);
+
+        ctx.fill(panelX + sidebarW, panelY + panelH - 30, panelX + panelW, panelY + panelH - 29, LINE);
+        ctx.drawText(textRenderer, "ANDOSIK CLIENT  /  FABRIC", contentX, panelY + panelH - 19, MUTED, false);
+        ctx.drawText(textRenderer, page + (selectedId.isEmpty() ? "" : "  /  USTAWIENIA"), panelX + panelW - 175, panelY + panelH - 19, RED, false);
+    }
+
+    private String pageSubtitle() {
+        return switch (page) {
+            case "START" -> "Twoje centrum sterowania klientem Minecraft.";
+            case "HUD" -> "Włączaj moduły ekranowe i dopasuj je do własnego stylu.";
+            case "RUCH" -> "Funkcje ułatwiające poruszanie się i kontrolę kamery.";
+            case "WYGLĄD" -> "Ustawienia wizualne i efekty renderowania.";
+            case "NARZĘDZIA" -> "Dodatkowe narzędzia, konfiguracje i zarządzanie.";
+            case "SPOŁECZNOŚĆ" -> "Funkcje sieciowe wymagające odpowiedniej infrastruktury.";
+            default -> "Ustawienia działania Andosik Client.";
         };
-        String sub = switch (category) {
-            case "HUD" -> "Elementy wyświetlane na ekranie podczas gry.";
-            case "MOVEMENT" -> "Skróty i funkcje ułatwiające poruszanie się.";
-            case "GENERAL" -> "Podstawowe ustawienia klienta.";
-            default -> "Niezależny projekt klienta Fabric.";
-        };
-        ctx.drawText(textRenderer, heading, contentX, contentY, TEXT, true);
-        ctx.drawText(textRenderer, sub, contentX, contentY + 16, MUTED, false);
+    }
 
-        if (category.startsWith("CONFIG_")) {
-            drawModuleSettings(ctx, contentX, contentY);
-        } else if (category.equals("HUD")) {
-            int bx = panelX + panelW - 132, by = contentY - 4;
-            boolean hover = mouseX >= bx && mouseX <= bx + 112 && mouseY >= by && mouseY <= by + 25;
-            ctx.fill(bx, by, bx + 112, by + 25, hover ? 0xFFB93636 : ACCENT_SOFT);
-            ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", bx + 56, by + 8, TEXT);
-            drawHudCards(ctx, contentX, contentY + 45, mouseX, mouseY);
-        } else if (category.equals("MOVEMENT")) {
-            drawInfoCard(ctx, contentX, contentY + 48, "ZOOM", "Przytrzymaj C, aby przybliżyć obraz.", "KLAWISZ  C");
-            drawInfoCard(ctx, contentX, contentY + 126, "TOGGLE SPRINT", "Naciśnij G, aby przełączać sprint.", "KLAWISZ  G");
-        } else if (category.equals("GENERAL")) {
-            drawInfoCard(ctx, contentX, contentY + 48, "OTWIERANIE MENU", "Klawisz możesz zmienić w Opcje → Sterowanie.", "DOMYŚLNIE  P");
-            drawInfoCard(ctx, contentX, contentY + 126, "KONFIGURACJA", "Ustawienia HUD zapisują się automatycznie.", "AUTO-ZAPIS");
+    private void drawLogo(DrawContext ctx, int x, int y) {
+        // Original crowned A mark made from simple geometric strokes.
+        ctx.fill(x + 2, y + 8, x + 7, y + 25, RED);
+        ctx.fill(x + 8, y + 2, x + 13, y + 25, RED);
+        ctx.fill(x + 14, y + 8, x + 19, y + 25, RED);
+        ctx.fill(x + 5, y + 18, x + 16, y + 22, RED);
+        ctx.fill(x + 2, y + 2, x + 5, y + 8, RED);
+        ctx.fill(x + 9, y - 2, x + 12, y + 3, RED);
+        ctx.fill(x + 16, y + 2, x + 19, y + 8, RED);
+        ctx.fill(x + 2, y + 6, x + 19, y + 9, RED);
+    }
+
+    private void drawNav(DrawContext ctx, int index, int mx, int my) {
+        int x = panelX + 12, y = panelY + 91 + index * 39;
+        boolean active = page.equals(NAV[index]);
+        boolean hover = inside(mx, my, x, y, sidebarW - 24, 32);
+        if (active) ctx.fill(x, y, x + sidebarW - 24, y + 32, RED_DARK);
+        else if (hover) ctx.fill(x, y, x + sidebarW - 24, y + 32, CARD_HOVER);
+        if (active) ctx.fill(x, y + 5, x + 3, y + 27, RED);
+        String glyph = switch (index) { case 0 -> "⌂"; case 1 -> "▦"; case 2 -> "↗"; case 3 -> "◈"; case 4 -> "⚙"; case 5 -> "◎"; default -> "☷"; };
+        ctx.drawText(textRenderer, glyph, x + 12, y + 10, active ? RED : MUTED, false);
+        ctx.drawText(textRenderer, NAV[index], x + 34, y + 11, active ? WHITE : MUTED, true);
+    }
+
+    private void drawDashboard(DrawContext ctx, int mx, int my) {
+        int y = contentY + 20;
+        int gap = 12;
+        int w = (contentW - gap) / 2;
+        drawStat(ctx, contentX, y, w, 72, "MODUŁY GOTOWE", readyCount() + " działających funkcji", "✓");
+        drawStat(ctx, contentX + w + gap, y, w, 72, "KATEGORIE", "HUD • Ruch • Wygląd • Narzędzia", "▦");
+        ctx.drawText(textRenderer, "SZYBKI DOSTĘP", contentX, y + 94, MUTED, true);
+        drawQuick(ctx, contentX, y + 116, w, "HUD", "Moduły ekranowe i edytor HUD", mx, my);
+        drawQuick(ctx, contentX + w + gap, y + 116, w, "RUCH", "Zoom i Toggle Sprint", mx, my);
+        drawQuick(ctx, contentX, y + 184, w, "WYGLĄD", "Efekty wizualne klienta", mx, my);
+        drawQuick(ctx, contentX + w + gap, y + 184, w, "NARZĘDZIA", "Profile i dodatkowe narzędzia", mx, my);
+        ctx.drawText(textRenderer, "Wszystkie moduły znajdziesz w menu po lewej stronie.", contentX, y + 270, MUTED, false);
+    }
+
+    private void drawStat(DrawContext ctx, int x, int y, int w, int h, String title, String value, String icon) {
+        ctx.fill(x, y, x + w, y + h, CARD);
+        ctx.fill(x, y, x + 3, y + h, RED);
+        ctx.drawText(textRenderer, icon, x + 14, y + 15, RED, true);
+        ctx.drawText(textRenderer, title, x + 34, y + 13, MUTED, true);
+        ctx.drawText(textRenderer, value, x + 14, y + 39, WHITE, true);
+    }
+
+    private void drawQuick(DrawContext ctx, int x, int y, int w, String title, String subtitle, int mx, int my) {
+        boolean hover = inside(mx, my, x, y, w, 56);
+        ctx.fill(x, y, x + w, y + 56, hover ? CARD_HOVER : CARD);
+        ctx.drawText(textRenderer, title, x + 13, y + 12, WHITE, true);
+        ctx.drawText(textRenderer, subtitle, x + 13, y + 31, MUTED, false);
+        ctx.drawText(textRenderer, "›", x + w - 18, y + 20, RED, true);
+    }
+
+    private void drawModuleGrid(DrawContext ctx, int mx, int my) {
+        List<Module> shown = visibleModules();
+        int columns = contentW >= 560 ? 2 : 1;
+        int gap = 10;
+        int cardW = (contentW - gap * (columns - 1)) / columns;
+        int cardH = 70;
+        int startY = contentY + 29;
+        int visibleRows = Math.max(1, (panelY + panelH - 45 - startY) / (cardH + 9));
+        int maxScroll = Math.max(0, (int)Math.ceil((double)shown.size() / columns) - visibleRows);
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+        for (int i = scroll * columns; i < shown.size() && i < (scroll + visibleRows) * columns; i++) {
+            Module m = shown.get(i);
+            int local = i - scroll * columns;
+            int x = contentX + (local % columns) * (cardW + gap);
+            int y = startY + (local / columns) * (cardH + 9);
+            drawModuleCard(ctx, m, x, y, cardW, cardH, mx, my);
+        }
+        if (shown.isEmpty()) ctx.drawText(textRenderer, "Nie znaleziono modułów.", contentX, startY + 12, MUTED, false);
+        if (maxScroll > 0) ctx.drawText(textRenderer, "Użyj kółka myszy, aby przewijać listę  •  " + (scroll + 1) + "/" + (maxScroll + 1), contentX, panelY + panelH - 43, MUTED, false);
+    }
+
+    private List<Module> visibleModules() {
+        List<Module> result = new ArrayList<>();
+        for (Module m : MODULES) {
+            if (!m.category().equals(page)) continue;
+            if (!search.isEmpty() && !(m.name().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))
+                    || m.description().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT)))) continue;
+            result.add(m);
+        }
+        return result;
+    }
+
+    private void drawModuleCard(DrawContext ctx, Module m, int x, int y, int w, int h, int mx, int my) {
+        boolean hover = inside(mx, my, x, y, w, h);
+        boolean enabled = isEnabled(m.id());
+        ctx.fill(x, y, x + w, y + h, hover ? CARD_HOVER : CARD);
+        ctx.fill(x, y, x + 2, y + h, m.ready() ? (enabled ? RED : LINE) : 0xFF55515A);
+        ctx.drawText(textRenderer, m.name(), x + 12, y + 10, WHITE, true);
+        ctx.drawText(textRenderer, trim(m.description(), w - 24), x + 12, y + 27, MUTED, false);
+        String status = m.ready() ? (m.shortcut().isEmpty() ? (enabled ? "WŁĄCZONY" : "WYŁĄCZONY") : "KLAWISZ  " + m.shortcut()) : "W PLANACH";
+        int statusColor = m.ready() ? (enabled ? GREEN : MUTED) : 0xFFB18A65;
+        ctx.drawText(textRenderer, status, x + 12, y + 49, statusColor, true);
+        if (m.ready() && m.shortcut().isEmpty()) {
+            int sx = x + w - 48, sy = y + 42;
+            ctx.fill(sx, sy, sx + 36, sy + 17, enabled ? RED_DARK : 0xFF41444B);
+            ctx.fill(enabled ? sx + 21 : sx + 3, sy + 3, enabled ? sx + 33 : sx + 15, sy + 14, enabled ? RED : 0xFFB9BEC8);
         } else {
-            drawInfoCard(ctx, contentX, contentY + 48, "ANDOSIK CLIENT", "Wersja 0.1.0-alpha • Minecraft 1.21.4", "FABRIC");
-            drawInfoCard(ctx, contentX, contentY + 126, "ROZWÓJ", "Dodajemy wyłącznie funkcje, które mają działające implementacje.", "W TRAKCIE");
+            ctx.drawText(textRenderer, m.ready() ? "USTAWIENIA  ›" : "WKRÓTCE", x + w - 91, y + 50, m.ready() ? RED : MUTED, false);
         }
-
-        ctx.fill(panelX + 14, panelY + panelH - 31, panelX + panelW - 14, panelY + panelH - 30, 0xFF38383C);
-        ctx.drawText(textRenderer, "A  •  ANDOSIK", panelX + 19, panelY + panelH - 20, MUTED, false);
-        ctx.drawText(textRenderer, category + "  /  CLIENT MENU", panelX + panelW - 145, panelY + panelH - 20, ACCENT, false);
     }
 
-    private void drawBrand(DrawContext ctx) {
-        int x = panelX + 17, y = panelY + 15;
-        // Small custom crowned A mark.
-        ctx.fill(x + 2, y + 4, x + 5, y + 9, ACCENT);
-        ctx.fill(x + 7, y + 1, x + 10, y + 9, ACCENT);
-        ctx.fill(x + 12, y + 4, x + 15, y + 9, ACCENT);
-        ctx.fill(x + 4, y + 11, x + 13, y + 13, ACCENT);
-        ctx.fill(x + 3, y - 3, x + 5, y + 1, ACCENT);
-        ctx.fill(x + 8, y - 5, x + 10, y + 1, ACCENT);
-        ctx.fill(x + 13, y - 3, x + 15, y + 1, ACCENT);
-        ctx.fill(x + 3, y, x + 15, y + 2, ACCENT);
-    }
-
-    private void drawNav(DrawContext ctx, int x, int y, String id, String label, int mx, int my) {
-        boolean selected = category.equals(id);
-        boolean hover = mx >= x && mx <= x + 126 && my >= y && my <= y + 30;
-        if (selected) ctx.fill(x, y, x + 126, y + 30, ACCENT_SOFT);
-        else if (hover) ctx.fill(x, y, x + 126, y + 30, HOVER);
-        if (selected) ctx.fill(x, y + 5, x + 3, y + 25, ACCENT);
-        ctx.drawText(textRenderer, label, x + 13, y + 11, selected ? TEXT : MUTED, true);
-    }
-
-    private void drawHudCards(DrawContext ctx, int x, int y, int mx, int my) {
-        String[] ids = {"FPS", "CPS", "COORDINATES", "PING", "CLOCK", "KEYSTROKES"};
-        String[] names = {"FPS Counter", "CPS Counter", "Coordinates", "Ping", "Clock", "Keystrokes"};
-        String[] desc = {"Liczba klatek na sekundę.", "Kliknięcia lewym przyciskiem myszy.", "Pozycja X, Y oraz Z gracza.", "Opóźnienie połączenia z serwerem.", "Aktualna godzina.", "Klawisze ruchu i skoku."};
-        boolean[] enabled = {AndosikConfig.showFps, AndosikConfig.showCps, AndosikConfig.showCoordinates,
-                AndosikConfig.showPing, AndosikConfig.showClock, AndosikConfig.showKeystrokes};
-        int shown = 0;
-        for (int i = 0; i < ids.length; i++) {
-            if (!search.isEmpty() && !(names[i].toLowerCase().contains(search.toLowerCase())
-                    || desc[i].toLowerCase().contains(search.toLowerCase()))) continue;
-            int col = shown % 2, row = shown / 2;
-            drawModule(ctx, x + col * 246, y + row * 77, names[i], desc[i], enabled[i], mx, my);
-            shown++;
+    private void drawDetails(DrawContext ctx, int mx, int my) {
+        Module m = find(selectedId);
+        if (m == null) { selectedId = ""; return; }
+        int x = contentX, y = contentY + 16, w = contentW;
+        ctx.drawText(textRenderer, "‹  WRÓĆ DO MODUŁÓW", x, y, RED, true);
+        ctx.fill(x, y + 29, x + w, y + 150, CARD);
+        ctx.fill(x, y + 29, x + 3, y + 150, RED);
+        ctx.drawText(textRenderer, m.name(), x + 16, y + 44, WHITE, true);
+        ctx.drawText(textRenderer, m.description(), x + 16, y + 65, MUTED, false);
+        if (!m.ready()) {
+            ctx.drawText(textRenderer, "Ten moduł nie jest jeszcze zaimplementowany. Nie udajemy, że przełącznik już działa.", x + 16, y + 101, 0xFFE4B47A, false);
+            ctx.drawText(textRenderer, "STATUS: W PLANACH", x + 16, y + 125, MUTED, true);
+            return;
         }
-        if (shown == 0) ctx.drawText(textRenderer, "Nie znaleziono modułów.", x, y + 12, MUTED, false);
+        if (!m.shortcut().isEmpty()) {
+            ctx.drawText(textRenderer, "AKTYWACJA", x + 16, y + 99, MUTED, true);
+            ctx.drawText(textRenderer, "Klawisz " + m.shortcut() + "  •  zmień w Opcje → Sterowanie", x + 16, y + 119, WHITE, false);
+        } else {
+            ctx.drawText(textRenderer, "MODUŁ", x + 16, y + 99, MUTED, true);
+            ctx.drawText(textRenderer, isEnabled(m.id()) ? "WŁĄCZONY" : "WYŁĄCZONY", x + 16, y + 119, isEnabled(m.id()) ? GREEN : MUTED, true);
+            int bx = x + w - 125, by = y + 104;
+            ctx.fill(bx, by, bx + 105, by + 28, RED_DARK);
+            ctx.drawCenteredTextWithShadow(textRenderer, isEnabled(m.id()) ? "WYŁĄCZ" : "WŁĄCZ", bx + 52, by + 10, WHITE);
+        }
+        ctx.drawText(textRenderer, "DODATKOWE OPCJE", x, y + 172, MUTED, true);
+        String option = switch (m.id()) {
+            case "fps" -> "Etykieta FPS: " + onOff(AndosikConfig.fpsLabel);
+            case "cps" -> "Etykieta CPS: " + onOff(AndosikConfig.cpsLabel);
+            case "coordinates" -> "Miejsca po przecinku: " + onOff(AndosikConfig.coordinateDecimals);
+            case "ping" -> "Jednostka ms: " + onOff(AndosikConfig.pingUnit);
+            case "clock" -> "Format 24-godzinny: " + onOff(AndosikConfig.clock24Hour);
+            case "keystrokes" -> "Pokazuj skok: " + onOff(AndosikConfig.keystrokesJump);
+            default -> "Ten moduł nie ma dodatkowych opcji.";
+        };
+        ctx.fill(x, y + 192, x + w, y + 230, CARD);
+        ctx.drawText(textRenderer, option, x + 13, y + 207, WHITE, false);
+        if (hasOption(m.id())) ctx.drawText(textRenderer, "KLIKNIJ, ABY ZMIENIĆ", x + w - 160, y + 207, RED, true);
     }
 
-    private void drawModule(DrawContext ctx, int x, int y, String title, String description, boolean enabled, int mx, int my) {
-        int w = 232, h = 67;
-        boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
-        ctx.fill(x, y, x + w, y + h, hover ? HOVER : CARD);
-        ctx.fill(x, y, x + 2, y + h, enabled ? ACCENT : 0xFF4A4A4E);
-        ctx.drawText(textRenderer, title, x + 11, y + 10, TEXT, true);
-        ctx.drawText(textRenderer, description, x + 11, y + 27, MUTED, false);
-        ctx.drawText(textRenderer, "USTAWIENIA  ›", x + 11, y + 48, ACCENT, false);
-        int sx = x + w - 49, sy = y + 39;
-        ctx.fill(sx, sy, sx + 39, sy + 18, enabled ? 0xFF873333 : 0xFF454549);
-        ctx.fill(enabled ? sx + 23 : sx + 3, sy + 3, enabled ? sx + 36 : sx + 16, sy + 15, enabled ? GREEN : 0xFFD8D8DA);
+    private void drawSettings(DrawContext ctx) {
+        int x = contentX, y = contentY + 20, w = contentW;
+        drawStat(ctx, x, y, w, 70, "OTWIERANIE MENU", "Domyślnie P  •  zmień w Opcje → Sterowanie", "⌨");
+        drawStat(ctx, x, y + 84, w, 70, "KONFIGURACJA", "Ustawienia HUD zapisują się automatycznie.", "✓");
+        drawStat(ctx, x, y + 168, w, 70, "WERSJA", "Andosik Client 0.2.0-dev  •  Fabric 1.21.4", "A");
     }
 
-    private void drawInfoCard(DrawContext ctx, int x, int y, String title, String description, String tag) {
-        int right = panelX + panelW - 20;
-        ctx.fill(x, y, right, y + 65, CARD);
-        ctx.fill(x, y, x + 2, y + 65, ACCENT);
-        ctx.drawText(textRenderer, title, x + 12, y + 11, TEXT, true);
-        ctx.drawText(textRenderer, description, x + 12, y + 30, MUTED, false);
-        ctx.drawText(textRenderer, tag, right - textRenderer.getWidth(tag) - 12, y + 11, ACCENT, true);
+    private int readyCount() { int n = 0; for (Module m : MODULES) if (m.ready()) n++; return n; }
+    private Module find(String id) { for (Module m : MODULES) if (m.id().equals(id)) return m; return null; }
+    private String trim(String s, int max) { while (textRenderer.getWidth(s) > max && s.length() > 4) s = s.substring(0, s.length() - 4) + "..."; return s; }
+    private boolean inside(double mx, double my, int x, int y, int w, int h) { return mx >= x && mx <= x + w && my >= y && my <= y + h; }
+    private String onOff(boolean v) { return v ? "WŁĄCZONE" : "WYŁĄCZONE"; }
+    private boolean hasOption(String id) { return List.of("fps","cps","coordinates","ping","clock","keystrokes").contains(id); }
+
+    private boolean isEnabled(String id) {
+        return switch (id) {
+            case "fps" -> AndosikConfig.showFps; case "cps" -> AndosikConfig.showCps;
+            case "coordinates" -> AndosikConfig.showCoordinates; case "ping" -> AndosikConfig.showPing;
+            case "clock" -> AndosikConfig.showClock; case "keystrokes" -> AndosikConfig.showKeystrokes;
+            case "armor" -> AndosikConfig.showArmor; case "direction" -> AndosikConfig.showDirection;
+            case "speed" -> AndosikConfig.showSpeed; case "durability" -> AndosikConfig.showDurability;
+            case "itemcount" -> AndosikConfig.showItemCount; case "crosshair" -> AndosikConfig.showCrosshair;
+            default -> true;
+        };
+    }
+
+    private void toggle(String id) {
+        switch (id) {
+            case "fps" -> AndosikConfig.showFps = !AndosikConfig.showFps;
+            case "cps" -> AndosikConfig.showCps = !AndosikConfig.showCps;
+            case "coordinates" -> AndosikConfig.showCoordinates = !AndosikConfig.showCoordinates;
+            case "ping" -> AndosikConfig.showPing = !AndosikConfig.showPing;
+            case "clock" -> AndosikConfig.showClock = !AndosikConfig.showClock;
+            case "keystrokes" -> AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes;
+            case "armor" -> AndosikConfig.showArmor = !AndosikConfig.showArmor;
+            case "direction" -> AndosikConfig.showDirection = !AndosikConfig.showDirection;
+            case "speed" -> AndosikConfig.showSpeed = !AndosikConfig.showSpeed;
+            case "durability" -> AndosikConfig.showDurability = !AndosikConfig.showDurability;
+            case "itemcount" -> AndosikConfig.showItemCount = !AndosikConfig.showItemCount;
+            case "crosshair" -> AndosikConfig.showCrosshair = !AndosikConfig.showCrosshair;
+        }
+        AndosikConfig.save();
+    }
+
+    private void toggleOption(String id) {
+        switch (id) {
+            case "fps" -> AndosikConfig.fpsLabel = !AndosikConfig.fpsLabel;
+            case "cps" -> AndosikConfig.cpsLabel = !AndosikConfig.cpsLabel;
+            case "coordinates" -> AndosikConfig.coordinateDecimals = !AndosikConfig.coordinateDecimals;
+            case "ping" -> AndosikConfig.pingUnit = !AndosikConfig.pingUnit;
+            case "clock" -> AndosikConfig.clock24Hour = !AndosikConfig.clock24Hour;
+            case "keystrokes" -> AndosikConfig.keystrokesJump = !AndosikConfig.keystrokesJump;
+        }
+        AndosikConfig.save();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        int sx = panelX + 13, sy = panelY + 80;
-        if (mouseX >= sx && mouseX <= sx + 126) {
-            if (mouseY >= sy && mouseY <= sy + 30) { category = "HUD"; return true; }
-            if (mouseY >= sy + 39 && mouseY <= sy + 69) { category = "MOVEMENT"; return true; }
-            if (mouseY >= sy + 78 && mouseY <= sy + 108) { category = "GENERAL"; return true; }
-            if (mouseY >= sy + 117 && mouseY <= sy + 147) { category = "ABOUT"; return true; }
-        }
-        if (mouseX >= searchX && mouseX <= searchX + searchW && mouseY >= searchY && mouseY <= searchY + 25) return true;
+        int searchW = Math.min(260, Math.max(150, contentW / 3));
+        int searchX = panelX + panelW - searchW - 22, searchY = panelY + 17;
+        if (inside(mouseX, mouseY, searchX, searchY, searchW, 27)) { searchFocused = true; return true; }
+        searchFocused = false;
 
-        int contentX = panelX + 171, contentY = panelY + 81;
-        if (category.equals("HUD")) {
-            int bx = panelX + panelW - 132, by = contentY - 4;
-            if (mouseX >= bx && mouseX <= bx + 112 && mouseY >= by && mouseY <= by + 25) {
-                if (client != null) client.setScreen(new HudEditorScreen());
-                return true;
-            }
-            String[] ids = {"FPS","CPS","COORDINATES","PING","CLOCK","KEYSTROKES"};
-            boolean[] values = {AndosikConfig.showFps,AndosikConfig.showCps,AndosikConfig.showCoordinates,AndosikConfig.showPing,AndosikConfig.showClock,AndosikConfig.showKeystrokes};
-            int shown = 0;
-            for (int i = 0; i < ids.length; i++) {
-                String[] names = {"FPS Counter","CPS Counter","Coordinates","Ping","Clock","Keystrokes"};
-                String[] desc = {"Liczba klatek na sekundę.","Kliknięcia lewym przyciskiem myszy.","Pozycja X, Y oraz Z gracza.","Opóźnienie połączenia z serwerem.","Aktualna godzina.","Klawisze ruchu i skoku."};
-                if (!search.isEmpty() && !(names[i].toLowerCase().contains(search.toLowerCase()) || desc[i].toLowerCase().contains(search.toLowerCase()))) continue;
-                int x = contentX + (shown % 2) * 246, y = contentY + 45 + (shown / 2) * 77;
-                shown++;
-                if (mouseX < x || mouseX > x + 232 || mouseY < y || mouseY > y + 67) continue;
-                if (mouseX < x + 174 && mouseY >= y + 42) { category = "CONFIG_" + ids[i]; return true; }
-                switch (i) {
-                    case 0 -> AndosikConfig.showFps = !values[i];
-                    case 1 -> AndosikConfig.showCps = !values[i];
-                    case 2 -> AndosikConfig.showCoordinates = !values[i];
-                    case 3 -> AndosikConfig.showPing = !values[i];
-                    case 4 -> AndosikConfig.showClock = !values[i];
-                    case 5 -> AndosikConfig.showKeystrokes = !values[i];
-                }
-                AndosikConfig.save();
-                return true;
+        for (int i = 0; i < NAV.length; i++) {
+            int x = panelX + 12, y = panelY + 91 + i * 39;
+            if (inside(mouseX, mouseY, x, y, sidebarW - 24, 32)) {
+                page = NAV[i]; selectedId = ""; scroll = 0; return true;
             }
         }
-        if (category.startsWith("CONFIG_")) {
-            int x = contentX, y = contentY;
-            if (mouseX >= x && mouseX <= x + 105 && mouseY >= y + 158 && mouseY <= y + 187) { category = "HUD"; return true; }
-            if (mouseX >= x + 165 && mouseX <= x + 275 && mouseY >= y + 68 && mouseY <= y + 112) {
-                switch (category.substring(7)) {
-                    case "FPS" -> AndosikConfig.fpsLabel = !AndosikConfig.fpsLabel;
-                    case "CPS" -> AndosikConfig.cpsLabel = !AndosikConfig.cpsLabel;
-                    case "COORDINATES" -> AndosikConfig.coordinateDecimals = !AndosikConfig.coordinateDecimals;
-                    case "PING" -> AndosikConfig.pingUnit = !AndosikConfig.pingUnit;
-                    case "CLOCK" -> AndosikConfig.clock24Hour = !AndosikConfig.clock24Hour;
-                    case "KEYSTROKES" -> AndosikConfig.keystrokesJump = !AndosikConfig.keystrokesJump;
+        if (!selectedId.isEmpty()) {
+            Module m = find(selectedId);
+            int x = contentX, y = contentY + 16, w = contentW;
+            if (mouseY >= y - 4 && mouseY <= y + 22 && mouseX >= x && mouseX <= x + 190) { selectedId = ""; return true; }
+            if (m != null && m.ready() && m.shortcut().isEmpty() && inside(mouseX, mouseY, x + w - 125, y + 104, 105, 28)) { toggle(m.id()); return true; }
+            if (m != null && hasOption(m.id()) && inside(mouseX, mouseY, x, y + 192, w, 38)) { toggleOption(m.id()); return true; }
+            return true;
+        }
+        if (page.equals("START")) {
+            int y = contentY + 136, gap = 12, w = (contentW - gap) / 2;
+            if (inside(mouseX, mouseY, contentX, y, w, 56)) { page = "HUD"; scroll = 0; return true; }
+            if (inside(mouseX, mouseY, contentX + w + gap, y, w, 56)) { page = "RUCH"; scroll = 0; return true; }
+            if (inside(mouseX, mouseY, contentX, y + 68, w, 56)) { page = "WYGLĄD"; scroll = 0; return true; }
+            if (inside(mouseX, mouseY, contentX + w + gap, y + 68, w, 56)) { page = "NARZĘDZIA"; scroll = 0; return true; }
+        } else if (!page.equals("USTAWIENIA")) {
+            List<Module> shown = visibleModules();
+            int columns = contentW >= 560 ? 2 : 1, gap = 10, cardW = (contentW - gap * (columns - 1)) / columns, cardH = 70;
+            int startY = contentY + 29;
+            int visibleRows = Math.max(1, (panelY + panelH - 45 - startY) / (cardH + 9));
+            for (int i = scroll * columns; i < shown.size() && i < (scroll + visibleRows) * columns; i++) {
+                int local = i - scroll * columns;
+                int x = contentX + (local % columns) * (cardW + gap), y = startY + (local / columns) * (cardH + 9);
+                if (inside(mouseX, mouseY, x, y, cardW, cardH)) {
+                    Module m = shown.get(i);
+                    if (m.ready() && m.shortcut().isEmpty() && mouseX >= x + cardW - 55 && mouseY >= y + 40) toggle(m.id());
+                    else selectedId = m.id();
+                    return true;
                 }
-                AndosikConfig.save();
-                return true;
             }
         }
         return true;
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (!selectedId.isEmpty() || page.equals("START") || page.equals("USTAWIENIA")) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        scroll = Math.max(0, scroll - (int)Math.signum(verticalAmount));
+        return true;
+    }
+
+    @Override
     public boolean charTyped(char chr, int modifiers) {
-        if (search.length() < 24 && !Character.isISOControl(chr)) { search += chr; return true; }
+        if (searchFocused && search.length() < 32 && !Character.isISOControl(chr)) { search += chr; scroll = 0; return true; }
         return super.charTyped(chr, modifiers);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
-            search = search.substring(0, search.length() - 1);
-            return true;
-        }
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && searchFocused && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scroll = 0; return true; }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            if (!search.isEmpty()) { search = ""; return true; }
+            if (!selectedId.isEmpty()) { selectedId = ""; return true; }
+            if (searchFocused) { searchFocused = false; search = ""; return true; }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    private void drawModuleSettings(DrawContext ctx, int x, int y) {
-        String id = category.substring(7);
-        String title = switch (id) {
-            case "FPS" -> "FPS COUNTER"; case "CPS" -> "CPS COUNTER";
-            case "COORDINATES" -> "COORDINATES"; case "PING" -> "PING";
-            case "CLOCK" -> "CLOCK"; case "KEYSTROKES" -> "KEYSTROKES";
-            default -> "USTAWIENIA MODUŁU";
-        };
-        ctx.drawText(textRenderer, title, x, y, TEXT, true);
-        ctx.fill(x, y + 34, panelX + panelW - 20, y + 145, CARD);
-        ctx.drawText(textRenderer, "Ustawienia tego modułu", x + 12, y + 46, MUTED, false);
-        String option = switch (id) {
-            case "FPS" -> "Pokazuj etykietę FPS:"; case "CPS" -> "Pokazuj etykietę CPS:";
-            case "COORDINATES" -> "Pokazuj miejsca po przecinku:"; case "PING" -> "Pokazuj jednostkę ms:";
-            case "CLOCK" -> "Format 24-godzinny:"; case "KEYSTROKES" -> "Pokazuj klawisz skoku:";
-            default -> "Brak dodatkowych opcji";
-        };
-        boolean value = switch (id) {
-            case "FPS" -> AndosikConfig.fpsLabel; case "CPS" -> AndosikConfig.cpsLabel;
-            case "COORDINATES" -> AndosikConfig.coordinateDecimals; case "PING" -> AndosikConfig.pingUnit;
-            case "CLOCK" -> AndosikConfig.clock24Hour; case "KEYSTROKES" -> AndosikConfig.keystrokesJump;
-            default -> false;
-        };
-        ctx.drawText(textRenderer, option, x + 12, y + 76, TEXT, false);
-        ctx.drawText(textRenderer, value ? "WŁĄCZONE" : "WYŁĄCZONE", x + 12, y + 98, value ? GREEN : MUTED, true);
-        ctx.fill(x + 170, y + 68, x + 265, y + 108, ACCENT_SOFT);
-        ctx.drawText(textRenderer, value ? "ON  ✓" : "OFF", x + 190, y + 83, TEXT, true);
-        ctx.fill(x, y + 158, x + 105, y + 187, ACCENT_SOFT);
-        ctx.drawText(textRenderer, "<- WRÓĆ", x + 23, y + 169, TEXT, true);
-        ctx.drawText(textRenderer, "Zmiany zapisują się automatycznie.", x + 118, y + 169, MUTED, false);
     }
 
     @Override
