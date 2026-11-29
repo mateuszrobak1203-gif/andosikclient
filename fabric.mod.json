@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "andosikclient",
+  "version": "0.1.0-alpha",
+  "name": "Andosik Client",
+  "description": "A blue-white Minecraft client-side utility and HUD mod.",
+  "authors": ["Andosik"],
+  "environment": "client",
+  "entrypoints": { "client": ["pl.andosik.client.AndosikClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" }
+}
