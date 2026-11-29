@@ -13,7 +13,7 @@ public class AndosikScreen extends Screen {
     @Override
     protected void init() {
         int panelWidth = 310;
-        int panelHeight = 230;
+        int panelHeight = 255;
         int x = (width - panelWidth) / 2;
         int y = (height - panelHeight) / 2;
         int buttonX = x + 12;
@@ -22,11 +22,12 @@ public class AndosikScreen extends Screen {
 
         addDrawableChild(toggleButton(buttonX, buttonY, buttonWidth, "FPS HUD", () -> AndosikConfig.showFps = !AndosikConfig.showFps));
         addDrawableChild(toggleButton(buttonX, buttonY + 27, buttonWidth, "Coordinates HUD", () -> AndosikConfig.showCoordinates = !AndosikConfig.showCoordinates));
-        addDrawableChild(toggleButton(buttonX, buttonY + 54, buttonWidth, "Ping HUD", () -> AndosikConfig.showPing = !AndosikConfig.showPing));
-        addDrawableChild(toggleButton(buttonX, buttonY + 81, buttonWidth, "Clock HUD", () -> AndosikConfig.showClock = !AndosikConfig.showClock));
-        addDrawableChild(toggleButton(buttonX, buttonY + 108, buttonWidth, "Keystrokes HUD", () -> AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes));
+        addDrawableChild(toggleButton(buttonX, buttonY + 54, buttonWidth, "CPS HUD", () -> AndosikConfig.showCps = !AndosikConfig.showCps));
+        addDrawableChild(toggleButton(buttonX, buttonY + 81, buttonWidth, "Ping HUD", () -> AndosikConfig.showPing = !AndosikConfig.showPing));
+        addDrawableChild(toggleButton(buttonX, buttonY + 108, buttonWidth, "Clock HUD", () -> AndosikConfig.showClock = !AndosikConfig.showClock));
+        addDrawableChild(toggleButton(buttonX, buttonY + 135, buttonWidth, "Keystrokes HUD", () -> AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes));
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
-                .dimensions(buttonX, buttonY + 147, buttonWidth, 20).build());
+                .dimensions(buttonX, buttonY + 174, buttonWidth, 20).build());
     }
 
     private ButtonWidget toggleButton(int x, int y, int width, String name, Runnable toggle) {
@@ -41,6 +42,7 @@ public class AndosikScreen extends Screen {
         boolean enabled = switch (name) {
             case "FPS HUD" -> AndosikConfig.showFps;
             case "Coordinates HUD" -> AndosikConfig.showCoordinates;
+            case "CPS HUD" -> AndosikConfig.showCps;
             case "Ping HUD" -> AndosikConfig.showPing;
             case "Clock HUD" -> AndosikConfig.showClock;
             case "Keystrokes HUD" -> AndosikConfig.showKeystrokes;
@@ -53,7 +55,7 @@ public class AndosikScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
         int w = 310;
-        int h = 230;
+        int h = 255;
         int x = (width - w) / 2;
         int y = (height - h) / 2;
         ctx.fill(x, y, x + w, y + h, 0xE5101725);
