@@ -187,6 +187,12 @@ public class AndosikScreen extends Screen {
     }
 
     private void drawModuleGrid(DrawContext ctx, int mx, int my) {
+        if (page.equals("HUD")) {
+            int bx = contentX + contentW - 116, by = contentY - 8;
+            boolean hover = inside(mx, my, bx, by, 112, 25);
+            ctx.fill(bx, by, bx + 112, by + 25, hover ? 0xFF673036 : RED_DARK);
+            ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", bx + 56, by + 8, WHITE);
+        }
         List<Module> shown = visibleModules();
         int columns = contentW >= 560 ? 2 : 1;
         int gap = 10;
@@ -361,6 +367,10 @@ public class AndosikScreen extends Screen {
             if (inside(mouseX, mouseY, contentX, y + 68, w, 56)) { page = "WYGLĄD"; scroll = 0; return true; }
             if (inside(mouseX, mouseY, contentX + w + gap, y + 68, w, 56)) { page = "NARZĘDZIA"; scroll = 0; return true; }
         } else if (!page.equals("USTAWIENIA")) {
+            if (page.equals("HUD") && inside(mouseX, mouseY, contentX + contentW - 116, contentY - 8, 112, 25)) {
+                if (client != null) client.setScreen(new HudEditorScreen());
+                return true;
+            }
             List<Module> shown = visibleModules();
             int columns = contentW >= 560 ? 2 : 1, gap = 10, cardW = (contentW - gap * (columns - 1)) / columns, cardH = 70;
             int startY = contentY + 29;
