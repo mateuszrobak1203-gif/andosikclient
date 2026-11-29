@@ -5,13 +5,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public class AndosikScreen extends Screen {
-    private static final int BG = 0xFF101722;
-    private static final int PANEL = 0xFF182333;
-    private static final int PANEL_HOVER = 0xFF223249;
-    private static final int BLUE = 0xFF2388E8;
-    private static final int TEXT = 0xFFF2F6FC;
-    private static final int MUTED = 0xFF91A2B8;
-    private static final int GREEN = 0xFF39C98A;
+    private static final int BG = 0xFF171719;
+    private static final int PANEL = 0xFF222225;
+    private static final int PANEL_HOVER = 0xFF303034;
+    private static final int BLUE = 0xFFE34242;
+    private static final int TEXT = 0xFFF5F5F5;
+    private static final int MUTED = 0xFF9A9A9E;
+    private static final int GREEN = 0xFFE35A5A;
     private String category = "HUD";
     private int panelX, panelY, panelW, panelH;
 
@@ -32,7 +32,16 @@ public class AndosikScreen extends Screen {
         ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, BG);
         ctx.fill(panelX, panelY, panelX + 3, panelY + panelH, BLUE);
         ctx.fill(panelX, panelY, panelX + panelW, panelY + 52, PANEL);
-        ctx.drawText(textRenderer, "A", panelX + 18, panelY + 13, BLUE, true);
+        // Original crowned A brand mark.
+        ctx.fill(panelX + 17, panelY + 19, panelX + 21, panelY + 23, BLUE);
+        ctx.fill(panelX + 21, panelY + 15, panelX + 25, panelY + 23, BLUE);
+        ctx.fill(panelX + 25, panelY + 19, panelX + 29, panelY + 23, BLUE);
+        ctx.fill(panelX + 20, panelY + 26, panelX + 26, panelY + 29, BLUE);
+        ctx.drawText(textRenderer, "A", panelX + 20, panelY + 22, TEXT, true);
+        ctx.fill(panelX + 20, panelY + 8, panelX + 22, panelY + 13, BLUE);
+        ctx.fill(panelX + 24, panelY + 6, panelX + 26, panelY + 13, BLUE);
+        ctx.fill(panelX + 28, panelY + 8, panelX + 30, panelY + 13, BLUE);
+        ctx.fill(panelX + 20, panelY + 12, panelX + 30, panelY + 14, BLUE);
         ctx.drawText(textRenderer, "ANDOSIK CLIENT", panelX + 38, panelY + 12, TEXT, true);
         ctx.drawText(textRenderer, "1.21.4  •  FABRIC", panelX + 38, panelY + 27, MUTED, false);
         ctx.drawText(textRenderer, "ESC  ZAMKNIJ", panelX + panelW - 88, panelY + 21, MUTED, false);
@@ -56,7 +65,7 @@ public class AndosikScreen extends Screen {
             int bx = panelX + panelW - 132;
             int by = contentY - 5;
             boolean hover = mouseX >= bx && mouseX <= bx + 112 && mouseY >= by && mouseY <= by + 24;
-            ctx.fill(bx, by, bx + 112, by + 24, hover ? 0xFF2B79BD : 0xFF203D5D);
+            ctx.fill(bx, by, bx + 112, by + 24, hover ? 0xFFB93636 : 0xFF3B2426);
             ctx.drawCenteredTextWithShadow(textRenderer, "EDYTOR HUD", bx + 56, by + 8, TEXT);
         }
 
@@ -88,9 +97,9 @@ public class AndosikScreen extends Screen {
             ctx.drawText(textRenderer, "Moduły są dodawane po implementacji i testach.", contentX + 12, contentY + 113, MUTED, false);
         }
 
-        ctx.fill(panelX + 12, panelY + panelH - 29, panelX + panelW - 12, panelY + panelH - 28, 0xFF29384B);
+        ctx.fill(panelX + 12, panelY + panelH - 29, panelX + panelW - 12, panelY + panelH - 28, 0xFF38383C);
         ctx.drawText(textRenderer, "ANDOSIK  •  CLIENT", panelX + 18, panelY + panelH - 19, MUTED, false);
-        ctx.drawText(textRenderer, "BLUE  /  WHITE", panelX + panelW - 92, panelY + panelH - 19, BLUE, false);
+        ctx.drawText(textRenderer, "DARK  /  RED", panelX + panelW - 92, panelY + panelH - 19, BLUE, false);
         // Intentionally do not call super.render(): vanilla Screen rendering
         // draws the background blur over this custom menu in this Minecraft version.
     }
@@ -98,7 +107,7 @@ public class AndosikScreen extends Screen {
     private void drawNav(DrawContext ctx, int x, int y, String id, String label, int mx, int my) {
         boolean selected = category.equals(id);
         boolean hover = mx >= x && mx <= x + 130 && my >= y && my <= y + 29;
-        if (selected) ctx.fill(x, y, x + 130, y + 29, 0xFF203D5D);
+        if (selected) ctx.fill(x, y, x + 130, y + 29, 0xFF3B2426);
         else if (hover) ctx.fill(x, y, x + 130, y + 29, PANEL_HOVER);
         if (selected) ctx.fill(x, y + 4, x + 3, y + 25, BLUE);
         ctx.drawText(textRenderer, label, x + 12, y + 10, selected ? TEXT : MUTED, true);
@@ -112,8 +121,8 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, description, x + 10, y + 27, MUTED, false);
         ctx.drawText(textRenderer, "USTAWIENIA  ->", x + 10, y + 47, BLUE, false);
         int sx = x + w - 52, sy = y + 42;
-        ctx.fill(sx, sy, sx + 42, sy + 18, enabled ? 0xFF176D50 : 0xFF465365);
-        ctx.fill(enabled ? sx + 25 : sx + 3, sy + 3, enabled ? sx + 39 : sx + 17, sy + 15, enabled ? GREEN : 0xFFB7C2D0);
+        ctx.fill(sx, sy, sx + 42, sy + 18, enabled ? 0xFF8F3030 : 0xFF454549);
+        ctx.fill(enabled ? sx + 25 : sx + 3, sy + 3, enabled ? sx + 39 : sx + 17, sy + 15, enabled ? GREEN : 0xFFD8D8DA);
         ctx.drawText(textRenderer, enabled ? "ON" : "OFF", x + w - 88, y + 46, enabled ? GREEN : MUTED, true);
     }
 
@@ -142,9 +151,9 @@ public class AndosikScreen extends Screen {
         };
         ctx.drawText(textRenderer, option, x + 12, y + 76, TEXT, false);
         ctx.drawText(textRenderer, value ? "WŁĄCZONE" : "WYŁĄCZONE", x + 12, y + 98, value ? GREEN : MUTED, true);
-        ctx.fill(x + 170, y + 68, x + 265, y + 108, 0xFF203D5D);
+        ctx.fill(x + 170, y + 68, x + 265, y + 108, 0xFF3B2426);
         ctx.drawText(textRenderer, value ? "ON  ✓" : "OFF", x + 190, y + 83, TEXT, true);
-        ctx.fill(x, y + 158, x + 105, y + 187, 0xFF203D5D);
+        ctx.fill(x, y + 158, x + 105, y + 187, 0xFF3B2426);
         ctx.drawText(textRenderer, "<- WRÓĆ", x + 23, y + 169, TEXT, true);
         ctx.drawText(textRenderer, "Zmiany zapisują się automatycznie.", x + 118, y + 169, MUTED, false);
     }
