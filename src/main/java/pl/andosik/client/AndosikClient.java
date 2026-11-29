@@ -106,6 +106,53 @@ public class AndosikClient implements ClientModInitializer {
             drawText(context, mc, s, posX(AndosikConfig.clockX, 8), posY(AndosikConfig.clockY, defaultY), white);
         }
 
+        int rightX = sw - 92;
+        if (AndosikConfig.showDirection) {
+            float yaw = mc.player.getYaw();
+            int dir = ((int) Math.floor(yaw / 90.0F + 0.5F)) & 3;
+            String[] directions = {"S", "W", "N", "E"};
+            drawText(context, mc, "DIR: " + directions[dir], rightX, 8, white);
+        }
+        if (AndosikConfig.showSpeed) {
+            double speed = mc.player.getVelocity().horizontalLength() * 20.0;
+            drawText(context, mc, String.format(java.util.Locale.ROOT, "SPEED: %.2f m/s", speed), rightX, 21, white);
+        }
+        if (AndosikConfig.showDurability) {
+            var held = mc.player.getMainHandStack();
+            if (!held.isEmpty() && held.isDamageable()) {
+                int remaining = held.getMaxDamage() - held.getDamage();
+                drawText(context, mc, "DURABILITY: " + remaining + "/" + held.getMaxDamage(), rightX, 34, white);
+            }
+        }
+        if (AndosikConfig.showItemCount) {
+            var held = mc.player.getMainHandStack();
+            drawText(context, mc, "ITEMS: " + held.getCount(), rightX, 47, white);
+        }
+        if (AndosikConfig.showArmor) {
+            int armorY = 8;
+            for (int slot = 3; slot >= 0; slot--) {
+                var armor = mc.player.getInventory().getArmorStack(slot);
+                if (!armor.isEmpty()) {
+                    String armorText = armor.getName().getString();
+                    if (armor.isDamageable()) {
+                        int remaining = armor.getMaxDamage() - armor.getDamage();
+                        armorText += "  " + remaining + "/" + armor.getMaxDamage();
+                    }
+                    int textWidth = mc.textRenderer.getWidth(armorText);
+                    drawText(context, mc, armorText, sw - textWidth - 8, armorY, white);
+                    armorY += 12;
+                }
+            }
+        }
+        if (AndosikConfig.showCrosshair && !mc.options.hudHidden) {
+            int cx = mc.getWindow().getScaledWidth() / 2;
+            int cy = mc.getWindow().getScaledHeight() / 2;
+            context.fill(cx - 5, cy, cx - 2, cy + 1, 0xFFFFFFFF);
+            context.fill(cx + 2, cy, cx + 5, cy + 1, 0xFFFFFFFF);
+            context.fill(cx, cy - 5, cx + 1, cy - 2, 0xFFFFFFFF);
+            context.fill(cx, cy + 2, cx + 1, cy + 5, 0xFFFFFFFF);
+        }
+
         if (AndosikConfig.showKeystrokes) {
             int kx = AndosikConfig.keystrokesX < 0 ? sw - 86 : AndosikConfig.keystrokesX;
             int ky = AndosikConfig.keystrokesY;
