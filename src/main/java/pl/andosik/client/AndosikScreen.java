@@ -2,24 +2,64 @@ package pl.andosik.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class AndosikScreen extends Screen {
-    public AndosikScreen() { super(Text.literal("Andosik Client")); }
-    @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public AndosikScreen() {
+        super(Text.literal("Andosik Client"));
+    }
+
+    @Override
+    protected void init() {
+        int panelWidth = 310;
+        int panelHeight = 230;
+        int x = (width - panelWidth) / 2;
+        int y = (height - panelHeight) / 2;
+        int buttonX = x + 12;
+        int buttonWidth = panelWidth - 24;
+        int buttonY = y + 48;
+
+        addDrawableChild(toggleButton(buttonX, buttonY, buttonWidth, "FPS HUD", () -> AndosikConfig.showFps = !AndosikConfig.showFps));
+        addDrawableChild(toggleButton(buttonX, buttonY + 27, buttonWidth, "Coordinates HUD", () -> AndosikConfig.showCoordinates = !AndosikConfig.showCoordinates));
+        addDrawableChild(toggleButton(buttonX, buttonY + 54, buttonWidth, "Ping HUD", () -> AndosikConfig.showPing = !AndosikConfig.showPing));
+        addDrawableChild(toggleButton(buttonX, buttonY + 81, buttonWidth, "Clock HUD", () -> AndosikConfig.showClock = !AndosikConfig.showClock));
+        addDrawableChild(toggleButton(buttonX, buttonY + 108, buttonWidth, "Keystrokes HUD", () -> AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes));
+        addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
+                .dimensions(buttonX, buttonY + 147, buttonWidth, 20).build());
+    }
+
+    private ButtonWidget toggleButton(int x, int y, int width, String name, Runnable toggle) {
+        return ButtonWidget.builder(toggleLabel(name), button -> {
+            toggle.run();
+            AndosikConfig.save();
+            if (client != null) client.setScreen(new AndosikScreen());
+        }).dimensions(x, y, width, 20).build();
+    }
+
+    private Text toggleLabel(String name) {
+        boolean enabled = switch (name) {
+            case "FPS HUD" -> AndosikConfig.showFps;
+            case "Coordinates HUD" -> AndosikConfig.showCoordinates;
+            case "Ping HUD" -> AndosikConfig.showPing;
+            case "Clock HUD" -> AndosikConfig.showClock;
+            case "Keystrokes HUD" -> AndosikConfig.showKeystrokes;
+            default -> false;
+        };
+        return Text.literal(name + ": " + (enabled ? "ON" : "OFF"));
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
-        int w = 300, h = 210, x = (width-w)/2, y = (height-h)/2;
-        ctx.fill(x, y, x+w, y+h, 0xE5101725);
-        ctx.fill(x, y, x+w, y+28, 0xFF1677D2);
-        ctx.drawText(textRenderer, "Andosik Client  |  A crowned logo planned", x+10, y+9, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "PvP", x+12, y+42, 0xFF75B9FF, true);
-        ctx.drawText(textRenderer, "Player Health Indicator     [planned]", x+12, y+60, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "Combo Counter              [planned]", x+12, y+76, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "Hit Color                  [planned]", x+12, y+92, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "Damage Indicator           [planned]", x+12, y+108, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "Keystrokes / CPS           [planned]", x+12, y+124, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "HUD Editor / Voice Chat    [planned]", x+12, y+140, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "Starter GUI - Shift + P", x+12, y+178, 0xFF75B9FF, true);
+        int w = 310;
+        int h = 230;
+        int x = (width - w) / 2;
+        int y = (height - h) / 2;
+        ctx.fill(x, y, x + w, y + h, 0xE5101725);
+        ctx.fill(x, y, x + w, y + 32, 0xFF1677D2);
+        ctx.drawText(textRenderer, "ANDOSIK CLIENT", x + 12, y + 11, 0xFFFFFFFF, true);
+        ctx.drawText(textRenderer, "HUD SETTINGS", x + 12, y + 38, 0xFF75B9FF, true);
         super.render(ctx, mouseX, mouseY, delta);
     }
 }
