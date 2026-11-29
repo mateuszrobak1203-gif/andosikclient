@@ -1,4 +1,6 @@
 {
   "key.andosikclient.open": "Open Andosik Client GUI",
+  "key.andosikclient.zoom": "Zoom (hold)",
+  "key.andosikclient.togglesprint": "Toggle Sprint",
   "category.andosikclient": "Andosik Client"
 }
