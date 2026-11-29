@@ -24,6 +24,8 @@ public final class AndosikConfig {
     public static boolean clock24Hour = true;
     public static boolean keystrokesJump = true;
     public static boolean cpsLabel = true;
+    public static int keystrokesX = -1;
+    public static int keystrokesY = 18;
 
     private AndosikConfig() {}
 
@@ -47,6 +49,8 @@ public final class AndosikConfig {
         clock24Hour = Boolean.parseBoolean(p.getProperty("settings.clock24Hour", "true"));
         keystrokesJump = Boolean.parseBoolean(p.getProperty("settings.keystrokesJump", "true"));
         cpsLabel = Boolean.parseBoolean(p.getProperty("settings.cpsLabel", "true"));
+        keystrokesX = Integer.parseInt(p.getProperty("hud.keystrokesX", "-1"));
+        keystrokesY = Integer.parseInt(p.getProperty("hud.keystrokesY", "18"));
     }
 
     public static void save() {
@@ -63,6 +67,8 @@ public final class AndosikConfig {
         p.setProperty("settings.clock24Hour", Boolean.toString(clock24Hour));
         p.setProperty("settings.keystrokesJump", Boolean.toString(keystrokesJump));
         p.setProperty("settings.cpsLabel", Boolean.toString(cpsLabel));
+        p.setProperty("hud.keystrokesX", Integer.toString(keystrokesX));
+        p.setProperty("hud.keystrokesY", Integer.toString(keystrokesY));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
