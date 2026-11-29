@@ -50,7 +50,9 @@ public class AndosikScreen extends Screen {
                 category.equals("GENERAL") ? "Podstawowe ustawienia klienta." : "Niezależny klient Fabric dla Minecraft 1.21.4.",
                 contentX, contentY + 16, MUTED, false);
 
-        if (category.equals("HUD")) {
+        if (category.startsWith("CONFIG_")) {
+            drawModuleSettings(ctx, contentX, contentY, mouseX, mouseY);
+        } else if (category.equals("HUD")) {
             int cardY = contentY + 43;
             drawModule(ctx, contentX, cardY, "FPS Counter", "Wyświetla aktualną liczbę klatek na sekundę.", AndosikConfig.showFps, mouseX, mouseY);
             drawModule(ctx, contentX + 238, cardY, "CPS Counter", "Liczy kliknięcia lewym przyciskiem.", AndosikConfig.showCps, mouseX, mouseY);
@@ -97,10 +99,43 @@ public class AndosikScreen extends Screen {
         ctx.fill(x, y, x + w, y + h, hover ? PANEL_HOVER : PANEL);
         ctx.drawText(textRenderer, title, x + 10, y + 10, TEXT, true);
         ctx.drawText(textRenderer, description, x + 10, y + 27, MUTED, false);
+        ctx.drawText(textRenderer, "USTAWIENIA  ->", x + 10, y + 47, BLUE, false);
         int sx = x + w - 42, sy = y + 43;
         ctx.fill(sx, sy, sx + 31, sy + 13, enabled ? 0xFF176D50 : 0xFF465365);
         ctx.fill(enabled ? sx + 18 : sx + 2, sy + 2, enabled ? sx + 29 : sx + 13, sy + 11, enabled ? GREEN : 0xFFB7C2D0);
         ctx.drawText(textRenderer, enabled ? "ON" : "OFF", x + w - 76, y + 44, enabled ? GREEN : MUTED, false);
+    }
+
+    private void drawModuleSettings(DrawContext ctx, int x, int y, int mx, int my) {
+        String id = category.substring("CONFIG_".length());
+        String title = switch (id) {
+            case "FPS" -> "FPS COUNTER"; case "CPS" -> "CPS COUNTER";
+            case "COORDINATES" -> "COORDINATES"; case "PING" -> "PING";
+            case "CLOCK" -> "CLOCK"; case "KEYSTROKES" -> "KEYSTROKES";
+            default -> "USTAWIENIA MODUŁU";
+        };
+        ctx.drawText(textRenderer, title, x, y, TEXT, true);
+        ctx.fill(x, y + 34, panelX + panelW - 18, y + 145, PANEL);
+        ctx.drawText(textRenderer, "Ustawienia tego modułu", x + 12, y + 46, MUTED, false);
+        String option = switch (id) {
+            case "FPS" -> "Pokazuj etykietę FPS:"; case "CPS" -> "Pokazuj etykietę CPS:";
+            case "COORDINATES" -> "Pokazuj miejsca po przecinku:"; case "PING" -> "Pokazuj jednostkę ms:";
+            case "CLOCK" -> "Format 24-godzinny:"; case "KEYSTROKES" -> "Pokazuj klawisz skoku:";
+            default -> "Brak dodatkowych opcji";
+        };
+        boolean value = switch (id) {
+            case "FPS" -> AndosikConfig.fpsLabel; case "CPS" -> AndosikConfig.cpsLabel;
+            case "COORDINATES" -> AndosikConfig.coordinateDecimals; case "PING" -> AndosikConfig.pingUnit;
+            case "CLOCK" -> AndosikConfig.clock24Hour; case "KEYSTROKES" -> AndosikConfig.keystrokesJump;
+            default -> false;
+        };
+        ctx.drawText(textRenderer, option, x + 12, y + 76, TEXT, false);
+        ctx.drawText(textRenderer, value ? "WŁĄCZONE" : "WYŁĄCZONE", x + 12, y + 98, value ? GREEN : MUTED, true);
+        ctx.fill(x + 170, y + 68, x + 265, y + 108, 0xFF203D5D);
+        ctx.drawText(textRenderer, value ? "ON  ✓" : "OFF", x + 190, y + 83, TEXT, true);
+        ctx.fill(x, y + 158, x + 105, y + 187, 0xFF203D5D);
+        ctx.drawText(textRenderer, "<- WRÓĆ", x + 23, y + 169, TEXT, true);
+        ctx.drawText(textRenderer, "Zmiany zapisują się automatycznie.", x + 118, y + 169, MUTED, false);
     }
 
     @Override
