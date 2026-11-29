@@ -26,6 +26,12 @@ public final class AndosikConfig {
     public static boolean cpsLabel = true;
     public static int keystrokesX = -1;
     public static int keystrokesY = 18;
+    public static int fpsX = -1, fpsY = -1;
+    public static int cpsX = -1, cpsY = -1;
+    public static int coordinatesX = -1, coordinatesY = -1;
+    public static int pingX = -1, pingY = -1;
+    public static int clockX = -1, clockY = -1;
+    public static int brandX = -1, brandY = -1;
 
     private AndosikConfig() {}
 
@@ -51,6 +57,12 @@ public final class AndosikConfig {
         cpsLabel = Boolean.parseBoolean(p.getProperty("settings.cpsLabel", "true"));
         keystrokesX = Integer.parseInt(p.getProperty("hud.keystrokesX", "-1"));
         keystrokesY = Integer.parseInt(p.getProperty("hud.keystrokesY", "18"));
+        fpsX = Integer.parseInt(p.getProperty("hud.fpsX", "-1")); fpsY = Integer.parseInt(p.getProperty("hud.fpsY", "-1"));
+        cpsX = Integer.parseInt(p.getProperty("hud.cpsX", "-1")); cpsY = Integer.parseInt(p.getProperty("hud.cpsY", "-1"));
+        coordinatesX = Integer.parseInt(p.getProperty("hud.coordinatesX", "-1")); coordinatesY = Integer.parseInt(p.getProperty("hud.coordinatesY", "-1"));
+        pingX = Integer.parseInt(p.getProperty("hud.pingX", "-1")); pingY = Integer.parseInt(p.getProperty("hud.pingY", "-1"));
+        clockX = Integer.parseInt(p.getProperty("hud.clockX", "-1")); clockY = Integer.parseInt(p.getProperty("hud.clockY", "-1"));
+        brandX = Integer.parseInt(p.getProperty("hud.brandX", "-1")); brandY = Integer.parseInt(p.getProperty("hud.brandY", "-1"));
     }
 
     public static void save() {
@@ -69,6 +81,12 @@ public final class AndosikConfig {
         p.setProperty("settings.cpsLabel", Boolean.toString(cpsLabel));
         p.setProperty("hud.keystrokesX", Integer.toString(keystrokesX));
         p.setProperty("hud.keystrokesY", Integer.toString(keystrokesY));
+        p.setProperty("hud.fpsX", Integer.toString(fpsX)); p.setProperty("hud.fpsY", Integer.toString(fpsY));
+        p.setProperty("hud.cpsX", Integer.toString(cpsX)); p.setProperty("hud.cpsY", Integer.toString(cpsY));
+        p.setProperty("hud.coordinatesX", Integer.toString(coordinatesX)); p.setProperty("hud.coordinatesY", Integer.toString(coordinatesY));
+        p.setProperty("hud.pingX", Integer.toString(pingX)); p.setProperty("hud.pingY", Integer.toString(pingY));
+        p.setProperty("hud.clockX", Integer.toString(clockX)); p.setProperty("hud.clockY", Integer.toString(clockY));
+        p.setProperty("hud.brandX", Integer.toString(brandX)); p.setProperty("hud.brandY", Integer.toString(brandY));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {
