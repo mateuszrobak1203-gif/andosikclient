@@ -74,7 +74,7 @@ public class AndosikScreen extends Screen {
         ctx.fill(0,0,width,height,0x99000000);
         panelW=Math.min(1120,width-32);panelH=Math.min(625,height-40);
         panelX=(width-panelW)/2;panelY=Math.min(height-panelH-20,Math.max(150,(height-panelH)/2+80));
-        sidebarW=0;contentX=panelX+20;contentY=panelY+62;contentW=panelW-40;
+        sidebarW=0;contentX=panelX+20;contentY=panelY+21;contentW=panelW-40;
         int headerY=panelY-158,navY=panelY-69;
         drawLogo(ctx,panelX-139,headerY+5);
         ctx.drawText(textRenderer,"MOD MENU",panelX-105,headerY+23,WHITE,true);
