@@ -147,17 +147,40 @@ public class AndosikScreen extends Screen {
             else if (mouseY >= sy + 38 && mouseY <= sy + 67) category = "GENERAL";
             else if (mouseY >= sy + 76 && mouseY <= sy + 105) category = "ABOUT";
         }
+        if (category.startsWith("CONFIG_")) {
+            int x = panelX + 158, y = panelY + 70;
+            if (mouseX >= x && mouseX <= x + 105 && mouseY >= y + 158 && mouseY <= y + 187) { category = "HUD"; return true; }
+            if (mouseX >= x + 165 && mouseX <= x + 275 && mouseY >= y + 68 && mouseY <= y + 112) {
+                switch (category.substring("CONFIG_".length())) {
+                    case "FPS" -> AndosikConfig.fpsLabel = !AndosikConfig.fpsLabel;
+                    case "CPS" -> AndosikConfig.cpsLabel = !AndosikConfig.cpsLabel;
+                    case "COORDINATES" -> AndosikConfig.coordinateDecimals = !AndosikConfig.coordinateDecimals;
+                    case "PING" -> AndosikConfig.pingUnit = !AndosikConfig.pingUnit;
+                    case "CLOCK" -> AndosikConfig.clock24Hour = !AndosikConfig.clock24Hour;
+                    case "KEYSTROKES" -> AndosikConfig.keystrokesJump = !AndosikConfig.keystrokesJump;
+                }
+                AndosikConfig.save(); return true;
+            }
+            return true;
+        }
         if (category.equals("HUD")) {
             int x = panelX + 158, y = panelY + 70 + 43;
-            if (hit(mouseX, mouseY, x, y)) AndosikConfig.showFps = !AndosikConfig.showFps;
-            else if (hit(mouseX, mouseY, x + 238, y)) AndosikConfig.showCps = !AndosikConfig.showCps;
-            else if (hit(mouseX, mouseY, x, y + 76)) AndosikConfig.showCoordinates = !AndosikConfig.showCoordinates;
-            else if (hit(mouseX, mouseY, x + 238, y + 76)) AndosikConfig.showPing = !AndosikConfig.showPing;
-            else if (hit(mouseX, mouseY, x, y + 152)) AndosikConfig.showClock = !AndosikConfig.showClock;
-            else if (hit(mouseX, mouseY, x + 238, y + 152)) AndosikConfig.showKeystrokes = !AndosikConfig.showKeystrokes;
-            else return super.mouseClicked(mouseX, mouseY, button);
-            AndosikConfig.save();
-            return true;
+            String[] ids = {"FPS","CPS","COORDINATES","PING","CLOCK","KEYSTROKES"};
+            int[] xs = {x,x+238,x,x+238,x,x+238};
+            int[] ys = {y,y,y+76,y+76,y+152,y+152};
+            boolean[] values = {AndosikConfig.showFps,AndosikConfig.showCps,AndosikConfig.showCoordinates,AndosikConfig.showPing,AndosikConfig.showClock,AndosikConfig.showKeystrokes};
+            for (int i=0;i<ids.length;i++) {
+                if (mouseX >= xs[i] && mouseX <= xs[i]+222 && mouseY >= ys[i] && mouseY <= ys[i]+65) {
+                    if (mouseX < xs[i]+150 && mouseY >= ys[i]+40) { category = "CONFIG_" + ids[i]; return true; }
+                    switch (i) {
+                        case 0 -> AndosikConfig.showFps = !values[i]; case 1 -> AndosikConfig.showCps = !values[i];
+                        case 2 -> AndosikConfig.showCoordinates = !values[i]; case 3 -> AndosikConfig.showPing = !values[i];
+                        case 4 -> AndosikConfig.showClock = !values[i]; case 5 -> AndosikConfig.showKeystrokes = !values[i];
+                    }
+                    AndosikConfig.save(); return true;
+                }
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
         }
         return true;
     }
