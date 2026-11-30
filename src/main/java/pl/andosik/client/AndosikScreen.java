@@ -72,50 +72,51 @@ public class AndosikScreen extends Screen {
     public AndosikScreen() { super(Text.literal("Andosik Client")); }
 
     @Override
-    public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
-        ctx.fill(0,0,width,height,0x99000000);
-        ctx.fill(width/2-360,0,width/2+360,height,0x18000000);
-        panelW=Math.min(1120,width-32);panelH=Math.min(625,height-40);
-        panelX=(width-panelW)/2;panelY=Math.max(42,(height-panelH)/2+35);
-        sidebarW=0;contentX=panelX+20;contentY=panelY+21;contentW=panelW-40;
-        int headerY=panelY-82,navY=panelY-65;
-        drawLogo(ctx,panelX-139,headerY+5);
-        ctx.drawText(textRenderer,"MOD MENU",panelX-105,headerY+23,WHITE,true);
-        ctx.fill(panelX+60,headerY+14,panelX+247,headerY+48,CARD);
-        ctx.drawText(textRenderer,"☾   2026/11/29   07:44 PM",panelX+73,headerY+26,WHITE,true);
-        int profileX=panelX+panelW-190;
-        ctx.fill(profileX,headerY+2,profileX+145,headerY+55,CARD);
-        ctx.fill(profileX+10,headerY+11,profileX+43,headerY+44,0xFFB88A78);
-        ctx.drawText(textRenderer,"ANDOSIK",profileX+52,headerY+22,WHITE,true);
-        ctx.drawText(textRenderer,"CLIENT",profileX+52,headerY+35,MUTED,false);
-        String[] topIcons={"☏","⚙","✥"};
-        for(int i=0;i<3;i++){int x=profileX+154+i*55;ctx.fill(x,headerY+2,x+48,headerY+55,CARD);ctx.drawCenteredTextWithShadow(textRenderer,topIcons[i],x+24,headerY+20,WHITE);}
-        int modW=153;ctx.fill(panelX,navY,panelX+modW,navY+55,RED);ctx.fill(panelX,navY,panelX+modW,navY+2,0xFFFF6469);
-        ctx.drawCenteredTextWithShadow(textRenderer,"▦   MOD MENU",panelX+modW/2,navY+22,WHITE);
-        String[] icons={"⌂","▤","♧","◈","▣","☏","◎"};
-        for(int i=0;i<icons.length;i++){int x=panelX+modW+10+i*66;ctx.fill(x,navY,x+56,navY+55,CARD);ctx.drawCenteredTextWithShadow(textRenderer,icons[i],x+28,navY+21,WHITE);}
-        ctx.fill(panelX+panelW-42,navY+7,panelX+panelW-2,navY+47,CARD);
-        ctx.drawCenteredTextWithShadow(textRenderer,"×",panelX+panelW-22,navY+20,RED);
-        ctx.fill(panelX,panelY,panelX+panelW,panelY+panelH,0xF2090B0E);
-        ctx.fill(panelX,panelY,panelX+panelW,panelY+1,0xFF343A40);
-        int top=panelY+20,fx=contentX;
-        String[] filters={"WSZYSTKO","HUD","RUCH","WYGLĄD","TOOLS"};int[] widths={104,70,78,100,86};
-        for(int i=0;i<filters.length;i++){boolean active=(i==0&&page.equals("START"))||(i>0&&page.equals(filters[i]));
-            ctx.fill(fx,top,fx+widths[i],top+35,active?RED:CARD);
-            ctx.drawCenteredTextWithShadow(textRenderer,filters[i],fx+widths[i]/2,top+12,active?WHITE:MUTED);fx+=widths[i]+8;}
-        int searchW=220,searchX=panelX+panelW-searchW-94;
-        ctx.fill(searchX,top,searchX+searchW,top+35,CARD);
-        ctx.drawText(textRenderer,search.isEmpty()?"Search":search,searchX+13,top+13,search.isEmpty()?MUTED:WHITE,false);
-        ctx.fill(searchX+searchW+10,top,searchX+searchW+48,top+35,CARD);
-        ctx.drawCenteredTextWithShadow(textRenderer,"♥",searchX+29,top+12,MUTED);
-        ctx.fill(searchX+searchW+58,top,searchX+searchW+96,top+35,CARD);
-        ctx.drawCenteredTextWithShadow(textRenderer,"▦",searchX+searchW+77,top+12,MUTED);
-        if(!selectedId.isEmpty())drawDetails(ctx,mouseX,mouseY);
-        else if(page.equals("USTAWIENIA"))drawSettings(ctx);
-        else drawModuleGrid(ctx,mouseX,mouseY);
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        ctx.fill(0, 0, width, height, 0xA6000000);
+        panelW = Math.min(1160, width - 36);
+        panelH = Math.min(650, height - 34);
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
+        sidebarW = 176;
+        contentX = panelX + sidebarW + 22;
+        contentY = panelY + 82;
+        contentW = panelW - sidebarW - 44;
+
+        // Main app surface and restrained edge highlights.
+        ctx.fill(panelX - 1, panelY - 1, panelX + panelW + 1, panelY + panelH + 1, 0xFF343A42);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xF20D1014);
+        ctx.fill(panelX, panelY, panelX + panelW, panelY + 2, RED);
+        ctx.fill(panelX + sidebarW, panelY + 1, panelX + sidebarW + 1, panelY + panelH - 1, 0xFF252A30);
+
+        // Sidebar brand.
+        drawLogo(ctx, panelX + 20, panelY + 20);
+        ctx.drawText(textRenderer, "ANDOSIK", panelX + 51, panelY + 17, WHITE, true);
+        ctx.drawText(textRenderer, "CLIENT  •  1.21.4", panelX + 51, panelY + 31, MUTED, false);
+        ctx.fill(panelX + 16, panelY + 58, panelX + sidebarW - 16, panelY + 59, LINE);
+        for (int i = 0; i < NAV.length; i++) drawNav(ctx, i, mouseX, mouseY);
+        ctx.drawText(textRenderer, "STATUS", panelX + 20, panelY + panelH - 57, MUTED, true);
+        ctx.fill(panelX + 20, panelY + panelH - 35, panelX + 27, panelY + panelH - 28, GREEN);
+        ctx.drawText(textRenderer, "CLIENT READY", panelX + 34, panelY + panelH - 36, WHITE, true);
+
+        // Content header.
+        ctx.drawText(textRenderer, page.equals("START") ? "MOD MENU" : page, contentX, panelY + 23, WHITE, true);
+        ctx.drawText(textRenderer, pageSubtitle(), contentX, panelY + 42, MUTED, false);
+        int searchW = 210, searchX = panelX + panelW - searchW - 62, searchY = panelY + 20;
+        ctx.fill(searchX, searchY, searchX + searchW, searchY + 31, CARD);
+        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  Search modules..." : "⌕  " + search, searchX + 10, searchY + 11, search.isEmpty() ? MUTED : WHITE, false);
+        ctx.fill(searchX + searchW + 9, searchY, searchX + searchW + 40, searchY + 31, CARD);
+        ctx.drawCenteredTextWithShadow(textRenderer, "⚙", searchX + searchW + 24, searchY + 10, MUTED);
+        ctx.fill(panelX + panelW - 39, panelY + 20, panelX + panelW - 13, panelY + 46, CARD);
+        ctx.drawCenteredTextWithShadow(textRenderer, "×", panelX + panelW - 26, panelY + 27, RED);
+
+        if (!selectedId.isEmpty()) drawDetails(ctx, mouseX, mouseY);
+        else if (page.equals("USTAWIENIA")) drawSettings(ctx);
+        else if (page.equals("START")) drawDashboard(ctx, mouseX, mouseY);
+        else drawModuleGrid(ctx, mouseX, mouseY);
     }
 
-    private String pageSubtitle() {
+        private String pageSubtitle() {
         return switch (page) {
             case "START" -> "Twoje centrum sterowania klientem Minecraft.";
             case "HUD" -> "Włączaj moduły ekranowe i dopasuj je do własnego stylu.";
@@ -140,18 +141,18 @@ public class AndosikScreen extends Screen {
     }
 
     private void drawNav(DrawContext ctx, int index, int mx, int my) {
-        int x = panelX + 12, y = panelY + 91 + index * 39;
+        int x = panelX + 12, y = panelY + 78 + index * 43;
         boolean active = page.equals(NAV[index]);
-        boolean hover = inside(mx, my, x, y, sidebarW - 24, 32);
-        if (active) ctx.fill(x, y, x + sidebarW - 24, y + 32, RED_DARK);
-        else if (hover) ctx.fill(x, y, x + sidebarW - 24, y + 32, CARD_HOVER);
-        if (active) ctx.fill(x, y + 5, x + 3, y + 27, RED);
+        boolean hover = inside(mx, my, x, y, sidebarW - 24, 35);
+        if (active) ctx.fill(x, y, x + sidebarW - 24, y + 35, RED_DARK);
+        else if (hover) ctx.fill(x, y, x + sidebarW - 24, y + 35, CARD_HOVER);
+        if (active) ctx.fill(x, y + 5, x + 3, y + 30, RED);
         String glyph = switch (index) { case 0 -> "⌂"; case 1 -> "▦"; case 2 -> "↗"; case 3 -> "◈"; case 4 -> "⚙"; case 5 -> "◎"; default -> "☷"; };
-        ctx.drawText(textRenderer, glyph, x + 12, y + 10, active ? RED : MUTED, false);
-        ctx.drawText(textRenderer, NAV[index], x + 34, y + 11, active ? WHITE : MUTED, true);
+        ctx.drawText(textRenderer, glyph, x + 13, y + 12, active ? RED : MUTED, false);
+        ctx.drawText(textRenderer, NAV[index], x + 39, y + 13, active ? WHITE : MUTED, true);
     }
 
-    private void drawDashboard(DrawContext ctx, int mx, int my) {
+        private void drawDashboard(DrawContext ctx, int mx, int my) {
         int y = contentY + 20;
         int gap = 12;
         int w = (contentW - gap) / 2;
@@ -183,17 +184,32 @@ public class AndosikScreen extends Screen {
         ctx.drawText(textRenderer, "›", x + w - 18, y + 20, RED, true);
     }
 
-    private void drawModuleGrid(DrawContext ctx,int mx,int my){
-        List<Module> shown=visibleModules();int columns=4,gap=12,cardW=(contentW-gap*3)/4,cardH=176,startY=contentY+52;
-        int visibleRows=Math.max(1,(panelY+panelH-34-startY)/(cardH+10));
-        int maxScroll=Math.max(0,(int)Math.ceil((double)shown.size()/columns)-visibleRows);scroll=Math.max(0,Math.min(scroll,maxScroll));
-        for(int i=scroll*columns;i<shown.size()&&i<(scroll+visibleRows)*columns;i++){
-            int local=i-scroll*columns,x=contentX+(local%columns)*(cardW+gap),y=startY+(local/columns)*(cardH+10);
-            drawModuleCard(ctx,shown.get(i),x,y,cardW,cardH,mx,my);}
-        if(shown.isEmpty())ctx.drawText(textRenderer,"No modules found.",contentX,startY+15,MUTED,false);
+    private void drawModuleGrid(DrawContext ctx, int mx, int my) {
+        int filterY = contentY - 8, fx = contentX;
+        String[] filters = {"WSZYSTKO", "HUD", "RUCH", "WYGLĄD", "NARZĘDZIA", "SPOŁECZNOŚĆ"};
+        String[] pages = {"START", "HUD", "RUCH", "WYGLĄD", "NARZĘDZIA", "SPOŁECZNOŚĆ"};
+        int[] widths = {88, 55, 62, 76, 96, 112};
+        for (int i = 0; i < filters.length; i++) {
+            boolean active = page.equals(pages[i]);
+            ctx.fill(fx, filterY, fx + widths[i], filterY + 29, active ? RED : CARD);
+            ctx.drawCenteredTextWithShadow(textRenderer, filters[i], fx + widths[i] / 2, filterY + 10, active ? WHITE : MUTED);
+            fx += widths[i] + 7;
+        }
+        List<Module> shown = visibleModules();
+        int columns = 3, gap = 12, cardW = (contentW - gap * 2) / 3, cardH = 146, startY = contentY + 34;
+        int visibleRows = Math.max(1, (panelY + panelH - 22 - startY) / (cardH + 10));
+        int maxScroll = Math.max(0, (int)Math.ceil((double)shown.size() / columns) - visibleRows);
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+        for (int i = scroll * columns; i < shown.size() && i < (scroll + visibleRows) * columns; i++) {
+            int local = i - scroll * columns;
+            int x = contentX + (local % columns) * (cardW + gap);
+            int y = startY + (local / columns) * (cardH + 10);
+            drawModuleCard(ctx, shown.get(i), x, y, cardW, cardH, mx, my);
+        }
+        if (shown.isEmpty()) ctx.drawText(textRenderer, "Brak pasujących modułów.", contentX, startY + 16, MUTED, false);
     }
 
-    private List<Module> visibleModules() {
+        private List<Module> visibleModules() {
         List<Module> result = new ArrayList<>();
         for (Module m : MODULES) {
             if (!page.equals("START") && !m.category().equals(page)) continue;
@@ -204,28 +220,40 @@ public class AndosikScreen extends Screen {
         return result;
     }
 
-    private void drawModuleCard(DrawContext ctx,Module m,int x,int y,int w,int h,int mx,int my){
-        boolean hover=inside(mx,my,x,y,w,h),enabled=isEnabled(m.id());
-        ctx.fill(x,y,x+w,y+h,hover?0xFF252C33:0xFF121519);
-        ctx.fill(x,y,x+w,y+2,hover?RED:0xFF252B31);ctx.fill(x,y+h-2,x+w,y+h,0xFF252B31);
-        ctx.fill(x,y,x+2,y+h,0xFF252B31);ctx.fill(x+w-2,y,x+w,y+h,0xFF252B31);
-        ctx.drawText(textRenderer,m.name(),x+20,y+23,WHITE,true);
-        ctx.fill(x+w-45,y+17,x+w-17,y+44,0xFF1B2024);
-        ctx.drawCenteredTextWithShadow(textRenderer,"✦",x+w-31,y+25,0xFF7F858B);
-        if(!m.ready()){ctx.fill(x+8,y+7,x+70,y+24,0xFF292D31);ctx.drawText(textRenderer,"PLAN",x+17,y+12,MUTED,true);}
-        ItemStack icon=moduleIcon(m.id());
-        ctx.getMatrices().push();ctx.getMatrices().translate(x+w/2.0,y+77.0,0);ctx.getMatrices().scale(2.6f,2.6f,1.0f);
-        ctx.drawItem(icon,-8,-8);ctx.getMatrices().pop();
-        ctx.drawText(textRenderer,trim(m.description(),w-28),x+14,y+112,MUTED,false);
-        int buttonY=y+h-43,gearX=x+14;
-        ctx.fill(gearX,buttonY,gearX+34,buttonY+34,0xFF1B2024);
-        ctx.drawCenteredTextWithShadow(textRenderer,"⚙",gearX+17,buttonY+12,0xFF8C9298);
-        int bx=x+56,bw=w-70,state=!m.ready()?0xFF25282C:(enabled?0xFF16451C:0xFF202326);
-        ctx.fill(bx,buttonY,bx+bw,buttonY+34,state);
-        ctx.drawCenteredTextWithShadow(textRenderer,!m.ready()?"W PLANACH":(enabled?"ON":"OFF"),bx+bw/2,buttonY+12,!m.ready()?MUTED:(enabled?GREEN:MUTED));
+    private void drawModuleCard(DrawContext ctx, Module m, int x, int y, int w, int h, int mx, int my) {
+        boolean hover = inside(mx, my, x, y, w, h), enabled = isEnabled(m.id());
+        int surface = hover ? 0xFF20262D : 0xFF15191E;
+        ctx.fill(x, y, x + w, y + h, surface);
+        ctx.fill(x, y, x + w, y + 1, hover ? RED : 0xFF2A3037);
+        ctx.fill(x, y + h - 1, x + w, y + h, 0xFF2A3037);
+        ctx.fill(x, y, x + 1, y + h, 0xFF2A3037);
+        // Icon tile and module metadata.
+        ctx.fill(x + 13, y + 15, x + 57, y + 59, 0xFF252B32);
+        ItemStack icon = moduleIcon(m.id());
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(x + 35.0, y + 37.0, 0);
+        ctx.getMatrices().scale(1.65f, 1.65f, 1.0f);
+        ctx.drawItem(icon, -8, -8);
+        ctx.getMatrices().pop();
+        ctx.drawText(textRenderer, trim(m.name(), w - 86), x + 68, y + 19, WHITE, true);
+        ctx.drawText(textRenderer, m.category(), x + 68, y + 36, MUTED, false);
+        ctx.fill(x + w - 39, y + 17, x + w - 15, y + 41, 0xFF252B32);
+        ctx.drawCenteredTextWithShadow(textRenderer, "⚙", x + w - 27, y + 24, MUTED);
+        if (!m.ready()) {
+            ctx.fill(x + 13, y + 73, x + 75, y + 91, 0xFF292D31);
+            ctx.drawText(textRenderer, "W PLANACH", x + 20, y + 78, MUTED, true);
+        } else {
+            ctx.drawText(textRenderer, trim(m.description(), w - 26), x + 13, y + 76, MUTED, false);
+        }
+        int by = y + h - 34, bx = x + 13, bw = w - 26;
+        int state = !m.ready() ? 0xFF24282D : (enabled ? 0xFF174323 : 0xFF252A30);
+        ctx.fill(bx, by, bx + bw, by + 23, state);
+        if (m.ready() && enabled) ctx.fill(bx + 8, by + 8, bx + 14, by + 14, GREEN);
+        ctx.drawCenteredTextWithShadow(textRenderer, !m.ready() ? "W PLANACH" : (enabled ? "WŁĄCZONY" : "WYŁĄCZONY"),
+                bx + bw / 2, by + 7, !m.ready() ? MUTED : (enabled ? GREEN : WHITE));
     }
 
-    private ItemStack moduleIcon(String id) {
+        private ItemStack moduleIcon(String id) {
         return switch (id) {
             case "fps" -> new ItemStack(Items.CLOCK);
             case "cps" -> new ItemStack(Items.STONE_BUTTON);
@@ -359,39 +387,51 @@ public class AndosikScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX,double mouseY,int button){
-        if(button!=0)return super.mouseClicked(mouseX,mouseY,button);
-        int top=panelY+20,fx=contentX;
-        int[] widths={92,92,92,92,112};
-        String[] pages={"START","HUD","RUCH","WYGLĄD","NARZĘDZIA"};
-        for(int i=0;i<widths.length;i++){if(inside(mouseX,mouseY,fx,top,widths[i],30)){page=pages[i];selectedId="";scroll=0;return true;}fx+=widths[i]+8;}
-        int searchW=266,searchX=panelX+panelW-searchW-112;
-        if(inside(mouseX,mouseY,searchX,top,searchW,30)){searchFocused=true;return true;}
-        searchFocused=false;
-        if(inside(mouseX,mouseY,panelX+79,panelY+62,49,43)){page="START";selectedId="";return true;}
-        if(inside(mouseX,mouseY,panelX+140,panelY+62,49,43)){page="USTAWIENIA";selectedId="";return true;}
-        if(!selectedId.isEmpty()){
-            Module m=find(selectedId);int x=contentX,y=contentY+16,w=contentW;
-            if(mouseY>=y-4&&mouseY<=y+22&&mouseX>=x&&mouseX<=x+190){selectedId="";return true;}
-            if(m!=null&&m.ready()&&m.shortcut().isEmpty()&&inside(mouseX,mouseY,x+w-125,y+104,105,28)){toggle(m.id());return true;}
-            if(m!=null&&hasOption(m.id())&&inside(mouseX,mouseY,x,y+192,w,38)){toggleOption(m.id());return true;}
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        // Sidebar navigation uses the same geometry as drawNav.
+        for (int i = 0; i < NAV.length; i++) {
+            int x = panelX + 12, y = panelY + 78 + i * 43;
+            if (inside(mouseX, mouseY, x, y, sidebarW - 24, 35)) {
+                page = NAV[i]; selectedId = ""; scroll = 0; return true;
+            }
+        }
+        int searchW = 210, searchX = panelX + panelW - searchW - 62, searchY = panelY + 20;
+        if (inside(mouseX, mouseY, searchX, searchY, searchW, 31)) { searchFocused = true; return true; }
+        searchFocused = false;
+        if (!selectedId.isEmpty()) {
+            Module m = find(selectedId);
+            int x = contentX, y = contentY + 16, w = contentW;
+            if (mouseY >= y - 4 && mouseY <= y + 22 && mouseX >= x && mouseX <= x + 190) { selectedId = ""; return true; }
+            if (m != null && m.ready() && m.shortcut().isEmpty() && inside(mouseX, mouseY, x + w - 125, y + 104, 105, 28)) { toggle(m.id()); return true; }
+            if (m != null && hasOption(m.id()) && inside(mouseX, mouseY, x, y + 192, w, 38)) { toggleOption(m.id()); return true; }
             return true;
         }
-        List<Module> shown=visibleModules();int columns=4,gap=10,cardW=(contentW-gap*3)/4,cardH=180,startY=contentY+45;
-        int visibleRows=Math.max(1,(panelY+panelH-34-startY)/(cardH+10));
-        for(int i=scroll*columns;i<shown.size()&&i<(scroll+visibleRows)*columns;i++){
-            int local=i-scroll*columns,x=contentX+(local%columns)*(cardW+gap),y=startY+(local/columns)*(cardH+10);
-            if(inside(mouseX,mouseY,x,y,cardW,cardH)){
-                Module m=shown.get(i);
-                if(m.ready()&&m.shortcut().isEmpty()&&mouseY>=y+cardH-53&&mouseX>=x+62)toggle(m.id());
-                else selectedId=m.id();
+        if (page.equals("START") || page.equals("USTAWIENIA")) return true;
+        int filterY = contentY - 8, fx = contentX;
+        String[] pages = {"START", "HUD", "RUCH", "WYGLĄD", "NARZĘDZIA", "SPOŁECZNOŚĆ"};
+        int[] widths = {88, 55, 62, 76, 96, 112};
+        for (int i = 0; i < pages.length; i++) {
+            if (inside(mouseX, mouseY, fx, filterY, widths[i], 29)) { page = pages[i]; scroll = 0; return true; }
+            fx += widths[i] + 7;
+        }
+        List<Module> shown = visibleModules();
+        int columns = 3, gap = 12, cardW = (contentW - gap * 2) / 3, cardH = 146, startY = contentY + 34;
+        int visibleRows = Math.max(1, (panelY + panelH - 22 - startY) / (cardH + 10));
+        for (int i = scroll * columns; i < shown.size() && i < (scroll + visibleRows) * columns; i++) {
+            int local = i - scroll * columns;
+            int x = contentX + (local % columns) * (cardW + gap), y = startY + (local / columns) * (cardH + 10);
+            if (inside(mouseX, mouseY, x, y, cardW, cardH)) {
+                Module m = shown.get(i);
+                if (m.ready() && m.shortcut().isEmpty() && mouseY >= y + cardH - 40) toggle(m.id());
+                else selectedId = m.id();
                 return true;
             }
         }
         return true;
     }
 
-    @Override
+        @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (!selectedId.isEmpty() || page.equals("START") || page.equals("USTAWIENIA")) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
         scroll = Math.max(0, scroll - (int)Math.signum(verticalAmount));
