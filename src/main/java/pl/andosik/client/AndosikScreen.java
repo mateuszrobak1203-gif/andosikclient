@@ -380,7 +380,7 @@ public class AndosikScreen extends Screen {
             int local=i-scroll*columns,x=contentX+(local%columns)*(cardW+gap),y=startY+(local/columns)*(cardH+10);
             if(inside(mouseX,mouseY,x,y,cardW,cardH)){
                 Module m=shown.get(i);
-                if(m.ready()&&m.shortcut().isEmpty()&&mouseY>=y+cardH-42&&mouseX>=x+48)toggle(m.id());
+                if(m.ready()&&m.shortcut().isEmpty()&&mouseY>=y+cardH-53&&mouseX>=x+62)toggle(m.id());
                 else selectedId=m.id();
                 return true;
             }
