@@ -204,20 +204,22 @@ public class AndosikScreen extends Screen {
 
     private void drawModuleCard(DrawContext ctx,Module m,int x,int y,int w,int h,int mx,int my){
         boolean hover=inside(mx,my,x,y,w,h),enabled=isEnabled(m.id());
-        ctx.fill(x,y,x+w,y+h,hover?CARD_HOVER:CARD);ctx.fill(x,y,x+w,y+1,LINE);ctx.fill(x,y+h-1,x+w,y+h,LINE);
-        ctx.drawText(textRenderer,m.name(),x+14,y+16,WHITE,true);ctx.drawText(textRenderer,"♥",x+w-25,y+15,MUTED,true);
-        ItemStack icon = moduleIcon(m.id());
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(x + w / 2.0, y + 67.0, 0);
-        ctx.getMatrices().scale(2.15f, 2.15f, 1.0f);
-        ctx.drawItem(icon, -8, -8);
-        ctx.getMatrices().pop();
-        ctx.drawCenteredTextWithShadow(textRenderer,trim(m.description(),w-28),x+w/2,y+105,MUTED);
-        int gearX=x+14,buttonY=y+h-37;ctx.fill(gearX,buttonY,gearX+30,buttonY+27,0xFF20252A);
-        ctx.drawCenteredTextWithShadow(textRenderer,"⚙",gearX+15,buttonY+9,WHITE);
-        int bx=x+50,bw=w-64;int state=!m.ready()?0xFF25282C:(enabled?0xFF174B20:0xFF202326);
-        ctx.fill(bx,buttonY,bx+bw,buttonY+27,state);
-        ctx.drawCenteredTextWithShadow(textRenderer,!m.ready()?"W PLANACH":(enabled?"Enabled":"Disabled"),bx+bw/2,buttonY+9,!m.ready()?MUTED:(enabled?GREEN:MUTED));
+        ctx.fill(x,y,x+w,y+h,hover?0xFF20262D:0xFF101316);
+        ctx.fill(x,y,x+w,y+2,0xFF1D2329);ctx.fill(x,y+h-2,x+w,y+h,0xFF1D2329);
+        ctx.fill(x,y,x+2,y+h,0xFF1D2329);ctx.fill(x+w-2,y,x+w,y+h,0xFF1D2329);
+        ctx.drawText(textRenderer,m.name(),x+20,y+23,WHITE,true);
+        ctx.fill(x+w-49,y+20,x+w-20,y+47,0xFF1B2024);
+        ctx.drawCenteredTextWithShadow(textRenderer,"♥",x+w-35,y+28,0xFF7F858B);
+        if(!m.ready()){ctx.fill(x+4,y-5,x+39,y+10,0xFF218C35);ctx.drawText(textRenderer,"NEW!",x+8,y-2,0xFFFFFFFF,true);}
+        ItemStack icon=moduleIcon(m.id());
+        ctx.getMatrices().push();ctx.getMatrices().translate(x+w/2.0,y+77.0,0);ctx.getMatrices().scale(3.0f,3.0f,1.0f);
+        ctx.drawItem(icon,-8,-8);ctx.getMatrices().pop();
+        int buttonY=y+h-53,gearX=x+20;
+        ctx.fill(gearX,buttonY,gearX+34,buttonY+34,0xFF1B2024);
+        ctx.drawCenteredTextWithShadow(textRenderer,"⚙",gearX+17,buttonY+12,0xFF8C9298);
+        int bx=x+62,bw=w-82,state=!m.ready()?0xFF25282C:(enabled?0xFF16451C:0xFF202326);
+        ctx.fill(bx,buttonY,bx+bw,buttonY+34,state);
+        ctx.drawCenteredTextWithShadow(textRenderer,!m.ready()?"Disabled":(enabled?"Enabled":"Disabled"),bx+bw/2,buttonY+12,!m.ready()?MUTED:(enabled?GREEN:MUTED));
     }
 
     private ItemStack moduleIcon(String id) {
