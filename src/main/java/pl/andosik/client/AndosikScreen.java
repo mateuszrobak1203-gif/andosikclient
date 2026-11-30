@@ -97,8 +97,8 @@ public class AndosikScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer,"×",panelX+panelW-22,navY+20,RED);
         ctx.fill(panelX,panelY,panelX+panelW,panelY+panelH,0xF20B0D10);
         int top=panelY+20,fx=contentX;
-        String[] filters={"All","New","HUD","Hypixel","PvP"};int[] widths={92,92,92,92,92};
-        for(int i=0;i<filters.length;i++){boolean active=(i==0&&page.equals("START"))||(i==2&&page.equals("HUD"))||(i==1&&page.equals("RUCH"));
+        String[] filters={"All","HUD","RUCH","WYGLĄD","NARZĘDZIA"};int[] widths={92,92,92,92,112};
+        for(int i=0;i<filters.length;i++){boolean active=(i==0&&page.equals("START"))||(i>0&&page.equals(filters[i]));
             ctx.fill(fx,top,fx+widths[i],top+35,active?RED:CARD);
             ctx.drawCenteredTextWithShadow(textRenderer,filters[i],fx+widths[i]/2,top+12,active?WHITE:MUTED);fx+=widths[i]+10;}
         int searchW=266,searchX=panelX+panelW-searchW-112;
@@ -204,9 +204,9 @@ public class AndosikScreen extends Screen {
 
     private void drawModuleCard(DrawContext ctx,Module m,int x,int y,int w,int h,int mx,int my){
         boolean hover=inside(mx,my,x,y,w,h),enabled=isEnabled(m.id());
-        ctx.fill(x,y,x+w,y+h,hover?0xFF20262D:0xFF101316);
-        ctx.fill(x,y,x+w,y+2,0xFF1D2329);ctx.fill(x,y+h-2,x+w,y+h,0xFF1D2329);
-        ctx.fill(x,y,x+2,y+h,0xFF1D2329);ctx.fill(x+w-2,y,x+w,y+h,0xFF1D2329);
+        ctx.fill(x,y,x+w,y+h,hover?0xFF252C33:0xFF121519);
+        ctx.fill(x,y,x+w,y+2,hover?RED:0xFF252B31);ctx.fill(x,y+h-2,x+w,y+h,0xFF252B31);
+        ctx.fill(x,y,x+2,y+h,0xFF252B31);ctx.fill(x+w-2,y,x+w,y+h,0xFF252B31);
         ctx.drawText(textRenderer,m.name(),x+20,y+23,WHITE,true);
         ctx.fill(x+w-49,y+20,x+w-20,y+47,0xFF1B2024);
         ctx.drawCenteredTextWithShadow(textRenderer,"♥",x+w-35,y+28,0xFF7F858B);
@@ -359,8 +359,8 @@ public class AndosikScreen extends Screen {
     public boolean mouseClicked(double mouseX,double mouseY,int button){
         if(button!=0)return super.mouseClicked(mouseX,mouseY,button);
         int top=panelY+20,fx=contentX;
-        int[] widths={92,92,92,92,92};
-        String[] pages={"START","RUCH","HUD","NARZĘDZIA","WYGLĄD"};
+        int[] widths={92,92,92,92,112};
+        String[] pages={"START","HUD","RUCH","WYGLĄD","NARZĘDZIA"};
         for(int i=0;i<widths.length;i++){if(inside(mouseX,mouseY,fx,top,widths[i],30)){page=pages[i];selectedId="";scroll=0;return true;}fx+=widths[i]+8;}
         int searchW=266,searchX=panelX+panelW-searchW-112;
         if(inside(mouseX,mouseY,searchX,top,searchW,30)){searchFocused=true;return true;}
