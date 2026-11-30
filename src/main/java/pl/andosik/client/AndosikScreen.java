@@ -73,7 +73,8 @@ public class AndosikScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
-        ctx.fill(0,0,width,height,0x99000000);\n        ctx.fill(width/2-360,0,width/2+360,height,0x18000000);
+        ctx.fill(0,0,width,height,0x99000000);
+        ctx.fill(width/2-360,0,width/2+360,height,0x18000000);
         panelW=Math.min(1120,width-32);panelH=Math.min(625,height-40);
         panelX=(width-panelW)/2;panelY=Math.max(42,(height-panelH)/2+35);
         sidebarW=0;contentX=panelX+20;contentY=panelY+21;contentW=panelW-40;
@@ -95,7 +96,8 @@ public class AndosikScreen extends Screen {
         for(int i=0;i<icons.length;i++){int x=panelX+modW+10+i*66;ctx.fill(x,navY,x+56,navY+55,CARD);ctx.drawCenteredTextWithShadow(textRenderer,icons[i],x+28,navY+21,WHITE);}
         ctx.fill(panelX+panelW-42,navY+7,panelX+panelW-2,navY+47,CARD);
         ctx.drawCenteredTextWithShadow(textRenderer,"×",panelX+panelW-22,navY+20,RED);
-        ctx.fill(panelX,panelY,panelX+panelW,panelY+panelH,0xF2090B0E);\n        ctx.fill(panelX,panelY,panelX+panelW,panelY+1,0xFF343A40);
+        ctx.fill(panelX,panelY,panelX+panelW,panelY+panelH,0xF2090B0E);
+        ctx.fill(panelX,panelY,panelX+panelW,panelY+1,0xFF343A40);
         int top=panelY+20,fx=contentX;
         String[] filters={"WSZYSTKO","HUD","RUCH","WYGLĄD","TOOLS"};int[] widths={104,70,78,100,86};
         for(int i=0;i<filters.length;i++){boolean active=(i==0&&page.equals("START"))||(i>0&&page.equals(filters[i]));
@@ -214,7 +216,8 @@ public class AndosikScreen extends Screen {
         ItemStack icon=moduleIcon(m.id());
         ctx.getMatrices().push();ctx.getMatrices().translate(x+w/2.0,y+77.0,0);ctx.getMatrices().scale(2.6f,2.6f,1.0f);
         ctx.drawItem(icon,-8,-8);ctx.getMatrices().pop();
-        ctx.drawText(textRenderer,trim(m.description(),w-28),x+14,y+112,MUTED,false);\n        int buttonY=y+h-43,gearX=x+14;
+        ctx.drawText(textRenderer,trim(m.description(),w-28),x+14,y+112,MUTED,false);
+        int buttonY=y+h-43,gearX=x+14;
         ctx.fill(gearX,buttonY,gearX+34,buttonY+34,0xFF1B2024);
         ctx.drawCenteredTextWithShadow(textRenderer,"⚙",gearX+17,buttonY+12,0xFF8C9298);
         int bx=x+56,bw=w-70,state=!m.ready()?0xFF25282C:(enabled?0xFF16451C:0xFF202326);
