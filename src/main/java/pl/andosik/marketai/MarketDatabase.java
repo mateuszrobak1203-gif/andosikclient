@@ -110,7 +110,7 @@ public final class MarketDatabase {
             case 2 -> Comparator.comparingDouble(MarketListing::price).reversed();
             case 3 -> Comparator.comparingDouble(MarketListing::price);
             case 4 -> Comparator.comparingDouble(l -> dealRatio(l));
-            case 5 -> Comparator.comparingDouble(l -> dealRatio(l)).reversed();
+            case 5 -> Comparator.<MarketListing>comparingDouble(l -> dealRatio(l)).reversed();
             default -> Comparator.comparingLong(MarketListing::timestamp).reversed();
         };
         result.sort(comparator);
