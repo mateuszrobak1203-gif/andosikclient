@@ -4,6 +4,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 
+import java.util.Locale;
+
 public final class MarketObserver {
     private static boolean paused;
     private static long lastScan;
@@ -16,7 +18,10 @@ public final class MarketObserver {
         lastScan = System.currentTimeMillis();
 
         ScreenHandler handler = client.player.currentScreenHandler;
-        if (handler == null || client.currentScreen == null || !client.currentScreen.getTitle().getString().toLowerCase().startsWith("rynek")) return;
+        if (handler == null || client.currentScreen == null) return;
+        String title = client.currentScreen.getTitle().getString().trim().toLowerCase(Locale.ROOT);
+        // BoxPvP recording uses "Market (page/total)", while Anarchia uses "Rynek".
+        if (!(title.startsWith("market") || title.startsWith("rynek"))) return;
 
         for (Slot slot : handler.slots) {
             MarketListing listing = MarketParser.parse(slot.getStack());
