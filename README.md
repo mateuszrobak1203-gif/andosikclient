@@ -1,25 +1,27 @@
 # Andosik Market AI — Minecraft 1.21.4
 
-Client-side Fabric mod for Minecraft Java 1.21.4 (Java 21). The original Andosik Client HUD remains included.
+Independent client-side Fabric mod for Minecraft Java 1.21.4 (Java 21). The Fabric mod id is `andosikmarketai` and the built JAR is named `AndosikMarketAI`.
 
-## First implementation: market observer
+## BoxPvP market observer
 
-The first profile is based on the Anarchia.gg market shown in the supplied gameplay recording.
+The market observer is adapted to the supplied BoxPvP recording. It recognizes inventory titles beginning with `Market` as well as `Rynek`, and inspects visible item stacks while the market screen is open.
 
-- Open the server market with `/rynek`.
-- The observer recognizes a market screen whose title begins with `Rynek`.
-- It inspects visible item stacks and their lore for seller, listed price, item name, quantity and item details.
-- Observations are stored locally in `.minecraft/config/andosik-market-ai.tsv`.
-- The local history groups observations by item ID and parsed lore details.
-- After at least five earlier observations for the same item signature, an offer at or below 75% of the observed median is marked as a possible bargain. This is only a statistical signal, not a guarantee of market value.
-- Press **M** to open the Andosik Market AI panel. It shows recent observations and scan status.
-- The panel has a pause/resume control.
+It reads tooltip/lore data where available:
+- item name and stack count;
+- enchantments and custom item attributes preserved in lore;
+- seller name;
+- listing price (including common `$k` and `$MLN` forms);
+- listing date in the displayed `dd-MM-yyyy, HH:mm:ss` format.
 
-## Current limitations
+Press **M** to open the Andosik Market AI catalog. The current catalog can be sorted by newest, oldest, most expensive, cheapest, most profitable estimate and least profitable estimate. The observer checks the open market approximately every 350 ms and stores observations locally in `.minecraft/config/andosik-market-ai.tsv`.
 
-This is an initial observer, not the finished trading bot. It does not automatically buy, list, click through confirmation dialogs, or bypass server protections. It only records information exposed in the client-side item lore while the market screen is open. The market UI may change, and the parser will need adjustments if Anarchia changes its lore format.
+## Important limitations
 
-Enchantments and extra attributes are currently stored as a combined item signature. Reliable separate valuation of each enchantment requires collecting enough comparable offers and building a more advanced pricing model. The first release intentionally avoids automatic transactions; use automation only if the server rules explicitly permit it.
+This is a market reader and price-history prototype, not a fully autonomous trading bot. It does not automatically click purchase buttons, confirm transactions, list items, change pages or bypass server protections. It only sees offers loaded into the open client GUI. It cannot build a complete server-wide catalog without visiting/loading the relevant market pages.
+
+Profitability is an estimate based on observed prices for the same parsed item signature. It becomes more useful as more comparable listings are collected; it is not a guarantee of resale profit. Enchantments and custom attributes are retained as tooltip text; a reliable independent price model for each enchantment still needs more sample data and server-specific calibration.
+
+Automatic transactions should only be considered if the server rules explicitly permit them. The mod must not bypass anti-cheat, rate limits or confirmation protections.
 
 ## Build
 
@@ -29,4 +31,4 @@ Install Java 21 and Gradle, then run:
 gradle build
 ```
 
-The JAR is created in `build/libs`. GitHub Actions also builds the project on pushes to `main`; download the artifact from the repository's Actions tab after a successful run.
+The JAR is created in `build/libs`. GitHub Actions also builds the project on pushes to `main`.
