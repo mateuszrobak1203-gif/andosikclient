@@ -1,14 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "andosikclient",
-  "version": "0.2.0-alpha",
+  "id": "andosikmarketai",
+  "version": "${version}",
   "name": "Andosik Market AI",
-  "description": "Client-side market observer and price-history assistant for Minecraft 1.21.4.",
+  "description": "Market catalog, price history and deal analysis for Minecraft 1.21.4.",
   "authors": ["Andosik"],
   "environment": "client",
   "entrypoints": {
     "client": [
-      "pl.andosik.client.AndosikClient",
       "pl.andosik.marketai.AndosikMarketMod"
     ]
   },
