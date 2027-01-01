@@ -1,6 +1,7 @@
 {
-  "key.andosikclient.open": "Open Andosik Client GUI",
-  "key.andosikclient.zoom": "Zoom (hold)",
-  "key.andosikclient.togglesprint": "Toggle Sprint",
+  "key.andosikclient.open": "Open Andosik Client",
+  "key.andosikclient.zoom": "Zoom",
+  "key.andosikclient.togglesprint": "Toggle sprint",
+  "key.andosikmarket.open": "Open Andosik Market AI",
   "category.andosikclient": "Andosik Client"
 }
