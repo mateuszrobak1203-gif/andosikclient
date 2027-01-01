@@ -14,7 +14,7 @@ public class AndosikMarketMod implements ClientModInitializer {
     public void onInitializeClient() {
         MarketDatabase.load();
         openMarketAi = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.andosikmarket.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.andosikclient"));
+                "key.andosikmarket.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.andosikmarket"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MarketObserver.tick(client);
