@@ -16,7 +16,7 @@ public final class MarketObserver {
         lastScan = System.currentTimeMillis();
 
         ScreenHandler handler = client.player.currentScreenHandler;
-        if (handler == null || !handler.getTitle().getString().toLowerCase().startsWith("rynek")) return;
+        if (handler == null || client.currentScreen == null || !client.currentScreen.getTitle().getString().toLowerCase().startsWith("rynek")) return;
 
         for (Slot slot : handler.slots) {
             MarketListing listing = MarketParser.parse(slot.getStack());
