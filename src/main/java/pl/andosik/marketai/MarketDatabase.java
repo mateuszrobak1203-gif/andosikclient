@@ -10,8 +10,10 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -59,10 +61,10 @@ public final class MarketDatabase {
 
     private static void addToMemory(MarketListing listing) {
         RECENT.addFirst(listing);
-        while (RECENT.size() > 250) RECENT.removeLast();
+        while (RECENT.size() > 2500) RECENT.removeLast();
         List<Double> values = PRICES.computeIfAbsent(listing.itemKey(), k -> new ArrayList<>());
         values.add(listing.price());
-        while (values.size() > 100) values.remove(0);
+        while (values.size() > 250) values.remove(0);
         totalObservations++;
     }
 
@@ -96,6 +98,29 @@ public final class MarketDatabase {
 
     public static synchronized List<MarketListing> recent() {
         return List.copyOf(RECENT);
+    }
+
+    // One latest visible listing per item signature, sorted for the catalog screen.
+    public static synchronized List<MarketListing> catalog(int sortMode) {
+        Map<String, MarketListing> latest = new LinkedHashMap<>();
+        for (MarketListing listing : RECENT) latest.putIfAbsent(listing.itemKey(), listing);
+        List<MarketListing> result = new ArrayList<>(latest.values());
+        Comparator<MarketListing> comparator = switch (sortMode) {
+            case 1 -> Comparator.comparingLong(MarketListing::timestamp);
+            case 2 -> Comparator.comparingDouble(MarketListing::price).reversed();
+            case 3 -> Comparator.comparingDouble(MarketListing::price);
+            case 4 -> Comparator.comparingDouble(l -> dealRatio(l));
+            case 5 -> Comparator.comparingDouble(l -> dealRatio(l)).reversed();
+            default -> Comparator.comparingLong(MarketListing::timestamp).reversed();
+        };
+        result.sort(comparator);
+        return result;
+    }
+
+    private static double dealRatio(MarketListing listing) {
+        List<Double> values = PRICES.get(listing.itemKey());
+        if (values == null || values.size() < 2) return 1.0;
+        return listing.price() / median(values);
     }
 
     public static synchronized int totalObservations() { return totalObservations; }
