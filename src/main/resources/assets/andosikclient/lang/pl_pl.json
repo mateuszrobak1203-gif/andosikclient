@@ -1,7 +1,4 @@
 {
-  "key.andosikclient.open": "Otwórz Andosik Client",
-  "key.andosikclient.zoom": "Zoom",
-  "key.andosikclient.togglesprint": "Przełącz sprint",
   "key.andosikmarket.open": "Otwórz Andosik Market AI",
-  "category.andosikclient": "Andosik Client"
+  "category.andosikmarket": "Andosik Market AI"
 }
